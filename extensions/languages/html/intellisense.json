@@ -1,0 +1,46 @@
+{
+  "triggerCharacters": [
+    "<",
+    " "
+  ],
+  "completions": [
+    {
+      "label": "div",
+      "kind": "keyword",
+      "detail": "HTML block container",
+      "insertText": "<div></div>"
+    },
+    {
+      "label": "section",
+      "kind": "keyword",
+      "detail": "HTML semantic section",
+      "insertText": "<section></section>"
+    },
+    {
+      "label": "button",
+      "kind": "keyword",
+      "detail": "Interactive button",
+      "insertText": "<button type=\"button\"></button>"
+    },
+    {
+      "label": "input",
+      "kind": "keyword",
+      "detail": "Form input element",
+      "insertText": "<input type=\"text\" />"
+    },
+    {
+      "label": "canvas",
+      "kind": "keyword",
+      "detail": "2D/WebGL graphics surface",
+      "insertText": "<canvas></canvas>"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "<(header|nav|main|section|article|footer|form|div)[^>]*\\bid=[\\\"']([^\\\"']+)[\\\"']",
+      "kind": "property",
+      "nameGroup": 2,
+      "detailGroup": 1
+    }
+  ]
+}

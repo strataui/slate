@@ -1,0 +1,71 @@
+{
+  "name": "slate-lang-json",
+  "displayName": "JSON & JSONC Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "JSON & JSONC Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "json",
+        "aliases": [
+          "JSON",
+          "json"
+        ],
+        "extensions": [
+          ".json",
+          ".geojson"
+        ],
+        "filenames": [
+          "package.json",
+          "tsconfig.json"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "jsonc",
+        "aliases": [
+          "JSON with Comments",
+          "jsonc"
+        ],
+        "extensions": [
+          ".jsonc"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "json",
+        "scopeName": "source.json",
+        "path": "./syntaxes/json.tmLanguage.json"
+      },
+      {
+        "language": "jsonc",
+        "scopeName": "source.json.comments",
+        "path": "./syntaxes/jsonc.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "json",
+        "path": "./snippets/json.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "json",
+      "command": "vscode-json-language-server",
+      "args": [
+        "--stdio"
+      ],
+      "rootMarkers": [
+        "package.json"
+      ]
+    }
+  }
+}

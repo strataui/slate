@@ -1,0 +1,94 @@
+{
+  "triggerCharacters": [
+    ".",
+    "<"
+  ],
+  "completions": [
+    {
+      "label": "console.log",
+      "kind": "function",
+      "detail": "(...data: any[]) => void",
+      "insertText": "console.log()"
+    },
+    {
+      "label": "Promise.all",
+      "kind": "function",
+      "detail": "Promise<T[]>",
+      "insertText": "Promise.all([])"
+    },
+    {
+      "label": "fetch",
+      "kind": "function",
+      "detail": "(input: RequestInfo) => Promise<Response>",
+      "insertText": "fetch('')"
+    },
+    {
+      "label": "JSON.stringify",
+      "kind": "function",
+      "detail": "(value: any) => string",
+      "insertText": "JSON.stringify()"
+    },
+    {
+      "label": "JSON.parse",
+      "kind": "function",
+      "detail": "(text: string) => any",
+      "insertText": "JSON.parse()"
+    },
+    {
+      "label": "Array.from",
+      "kind": "function",
+      "detail": "<T>(iterable) => T[]"
+    },
+    {
+      "label": "interface",
+      "kind": "keyword",
+      "detail": "TypeScript interface declaration"
+    },
+    {
+      "label": "async",
+      "kind": "keyword",
+      "detail": "Asynchronous function modifier"
+    }
+  ],
+  "hovers": {
+    "Promise": {
+      "title": "interface Promise<T>",
+      "markdown": "Represents the eventual completion (or failure) of an asynchronous operation."
+    },
+    "fetch": {
+      "title": "function fetch(input, init?): Promise<Response>",
+      "markdown": "Starts the process of fetching a resource from the network."
+    },
+    "Record": {
+      "title": "type Record<K extends keyof any, T>",
+      "markdown": "Constructs an object type whose property keys are `K` and values are `T`."
+    }
+  },
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*(?:export\\s+)?(?:default\\s+)?(?:async\\s+)?function\\s+([A-Za-z_$][A-Za-z0-9_$]*)",
+      "kind": "function",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*(?:export\\s+)?class\\s+([A-Za-z_$][A-Za-z0-9_$]*)",
+      "kind": "class",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*(?:export\\s+)?interface\\s+([A-Za-z_$][A-Za-z0-9_$]*)",
+      "kind": "interface",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*(?:export\\s+)?type\\s+([A-Za-z_$][A-Za-z0-9_$]*)",
+      "kind": "struct",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*(?:export\\s+)?const\\s+([A-Za-z_$][A-Za-z0-9_$]*)\\s*=\\s*(?:async\\s*)?\\(",
+      "kind": "function",
+      "nameGroup": 1
+    }
+  ]
+}

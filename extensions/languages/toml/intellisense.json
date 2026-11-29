@@ -1,0 +1,31 @@
+{
+  "completions": [
+    {
+      "label": "[package]",
+      "kind": "module",
+      "detail": "Cargo package section"
+    },
+    {
+      "label": "[dependencies]",
+      "kind": "module",
+      "detail": "Cargo dependencies section"
+    },
+    {
+      "label": "[workspace]",
+      "kind": "module",
+      "detail": "Cargo workspace section"
+    },
+    {
+      "label": "workspace = true",
+      "kind": "property",
+      "detail": "Inherit dependency from workspace"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*(\\[\\[?[^\\]]+\\]\\]?)",
+      "kind": "module",
+      "nameGroup": 1
+    }
+  ]
+}

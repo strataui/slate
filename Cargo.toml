@@ -1,0 +1,59 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/slate_grammar",
+    "crates/slate_icons",
+    "crates/slate_plugin_api",
+    "crates/slate_plugin_host",
+    "crates/slate_workbench",
+    "plugins/explorer",
+    "plugins/search",
+    "plugins/git",
+    "plugins/outline_timeline",
+    "plugins/languages",
+    "plugins/lsp",
+    "plugins/debug",
+    "plugins/remote",
+    "plugins/marketplace",
+    "apps/slate",
+]
+
+[workspace.package]
+version = "0.1.0"
+authors = ["Strata Contributors"]
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/strataui/slate"
+homepage = "https://github.com/strataui/slate"
+keywords = ["ide", "code-editor", "workbench", "plugins", "strata"]
+categories = ["gui", "development-tools"]
+
+[workspace.dependencies]
+strata-editor = { version = "0.1.3", default-features = false }
+slate-grammar = { path = "crates/slate_grammar" }
+slate-icons = { path = "crates/slate_icons" }
+slate-plugin-api = { path = "crates/slate_plugin_api" }
+slate-plugin-host = { path = "crates/slate_plugin_host" }
+slate-workbench = { path = "crates/slate_workbench" }
+slate-plugin-explorer = { path = "plugins/explorer" }
+slate-plugin-search = { path = "plugins/search" }
+slate-plugin-git = { path = "plugins/git" }
+slate-plugin-outline-timeline = { path = "plugins/outline_timeline" }
+slate-plugin-languages = { path = "plugins/languages" }
+slate-plugin-lsp = { path = "plugins/lsp" }
+slate-plugin-debug = { path = "plugins/debug" }
+slate-plugin-remote = { path = "plugins/remote" }
+slate-plugin-marketplace = { path = "plugins/marketplace" }
+regex = "1.11"
+strata-primitives = "0.1.1"
+strata-dom = "0.1.4"
+strata-layout = "0.1.2"
+strata-macro = "0.1.4"
+strata-render = "0.1.4"
+strata-ui = "0.1.7"
+strata-ui-platform = "0.1.5"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[profile.dev]
+opt-level = 1

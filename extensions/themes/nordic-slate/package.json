@@ -1,0 +1,19 @@
+{
+  "name": "slate-theme-nordic-slate",
+  "displayName": "Nordic Slate",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "nordic-slate",
+        "label": "Nordic Slate",
+        "uiTheme": "dark",
+        "path": "./themes/nordic-slate.json"
+      }
+    ]
+  }
+}

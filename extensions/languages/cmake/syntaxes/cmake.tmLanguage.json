@@ -1,0 +1,99 @@
+{
+  "name": "CMake",
+  "scopeName": "source.cmake",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "variable.other.cmake",
+      "match": "\\$\\{[^}]+\\}"
+    },
+    {
+      "name": "keyword.control.cmake",
+      "match": "\\b(?:if|elseif|else|endif|foreach|endforeach|while|endwhile)\\b"
+    },
+    {
+      "name": "keyword.other.cmake",
+      "match": "\\b(?:cmake_minimum_required|project|add_executable|add_library|target_link_libraries|target_include_directories|find_package|set|option|install|include|function|endfunction|macro|endmacro)\\b"
+    },
+    {
+      "name": "constant.language.boolean.cmake",
+      "match": "\\b(?:ON|OFF|TRUE|FALSE)\\b"
+    },
+    {
+      "name": "support.type.cmake",
+      "match": "\\b(?:PUBLIC|PRIVATE|INTERFACE|STATIC|SHARED|REQUIRED)\\b"
+    },
+    {
+      "name": "entity.name.function.cmake",
+      "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()"
+    },
+    {
+      "name": "keyword.operator.cmake",
+      "match": "==|!=|<=|>=|\\+=|-=|\\*=|/=|=>|->|[+\\-*/%=<>!&|^~:]"
+    },
+    {
+      "name": "punctuation.cmake",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.cmake",
+          "match": "#.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.cmake",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.cmake",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.cmake",
+          "match": "\\b0[xX][0-9a-fA-F_]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.cmake",
+          "match": "\\b[0-9][0-9_]*\\.[0-9_]+\\b"
+        },
+        {
+          "name": "constant.numeric.integer.cmake",
+          "match": "\\b[0-9][0-9_]*\\b"
+        }
+      ]
+    }
+  }
+}

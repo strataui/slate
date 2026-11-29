@@ -1,0 +1,45 @@
+{
+  "triggerCharacters": [
+    ":",
+    "-"
+  ],
+  "completions": [
+    {
+      "label": "display",
+      "kind": "property",
+      "detail": "flex | grid | block | inline-flex"
+    },
+    {
+      "label": "background-color",
+      "kind": "property",
+      "detail": "CSS color token"
+    },
+    {
+      "label": "border-radius",
+      "kind": "property",
+      "detail": "Corner radius length"
+    },
+    {
+      "label": "justify-content",
+      "kind": "property",
+      "detail": "center | space-between | flex-start"
+    },
+    {
+      "label": "align-items",
+      "kind": "property",
+      "detail": "center | stretch | flex-start"
+    },
+    {
+      "label": "grid-template-columns",
+      "kind": "property",
+      "detail": "Grid column track sizing"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*([.#@][A-Za-z0-9_\\-: ]+?)\\s*\\{",
+      "kind": "property",
+      "nameGroup": 1
+    }
+  ]
+}

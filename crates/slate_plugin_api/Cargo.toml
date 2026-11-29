@@ -1,0 +1,12 @@
+[package]
+name = "slate-plugin-api"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Dynamic plugin manifest, capability sandbox, declarative view tree, and WASM ABI contracts for Slate."
+
+[dependencies]
+strata-editor = { workspace = true }
+serde.workspace = true
+serde_json.workspace = true

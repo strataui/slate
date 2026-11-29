@@ -1,0 +1,24 @@
+{
+  "completions": [
+    {
+      "label": "array_map",
+      "kind": "function"
+    },
+    {
+      "label": "json_encode",
+      "kind": "function"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*(?:public|private|protected)?\\s*(?:static\\s+)?function\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "function",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*(?:final\\s+|abstract\\s+)?(?:class|interface|trait)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "class",
+      "nameGroup": 1
+    }
+  ]
+}

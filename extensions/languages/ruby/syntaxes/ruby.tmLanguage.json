@@ -1,0 +1,99 @@
+{
+  "name": "Ruby",
+  "scopeName": "source.ruby",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "constant.language.symbol.ruby",
+      "match": ":[a-zA-Z_][a-zA-Z0-9_]*"
+    },
+    {
+      "name": "keyword.control.ruby",
+      "match": "\\b(?:if|elsif|else|unless|case|when|for|while|until|do|begin|rescue|ensure|raise|return|yield|break|next)\\b"
+    },
+    {
+      "name": "keyword.other.ruby",
+      "match": "\\b(?:def|class|module|end|require|require_relative|include|extend|attr_reader|attr_writer|attr_accessor|self|super|lambda|proc)\\b"
+    },
+    {
+      "name": "constant.language.boolean.ruby",
+      "match": "\\b(?:true|false|nil)\\b"
+    },
+    {
+      "name": "support.type.ruby",
+      "match": "\\b(?:String|Integer|Float|Array|Hash|Symbol|Object|StandardError)\\b"
+    },
+    {
+      "name": "entity.name.function.ruby",
+      "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()"
+    },
+    {
+      "name": "keyword.operator.ruby",
+      "match": "==|!=|<=|>=|\\+=|-=|\\*=|/=|=>|->|[+\\-*/%=<>!&|^~:]"
+    },
+    {
+      "name": "punctuation.ruby",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.ruby",
+          "match": "#.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.ruby",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.ruby",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.ruby",
+          "match": "\\b0[xX][0-9a-fA-F_]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.ruby",
+          "match": "\\b[0-9][0-9_]*\\.[0-9_]+\\b"
+        },
+        {
+          "name": "constant.numeric.integer.ruby",
+          "match": "\\b[0-9][0-9_]*\\b"
+        }
+      ]
+    }
+  }
+}

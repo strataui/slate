@@ -1,0 +1,31 @@
+{
+  "completions": [
+    {
+      "label": "FROM",
+      "kind": "keyword"
+    },
+    {
+      "label": "WORKDIR",
+      "kind": "keyword"
+    },
+    {
+      "label": "COPY",
+      "kind": "keyword"
+    },
+    {
+      "label": "RUN",
+      "kind": "keyword"
+    },
+    {
+      "label": "ENTRYPOINT",
+      "kind": "keyword"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "(?i)^\\s*FROM\\s+\\S+(?:\\s+AS\\s+([A-Za-z0-9_\\-]+))?",
+      "kind": "module",
+      "nameGroup": 1
+    }
+  ]
+}

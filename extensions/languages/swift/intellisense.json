@@ -1,0 +1,24 @@
+{
+  "completions": [
+    {
+      "label": "print",
+      "kind": "function"
+    },
+    {
+      "label": "guard let",
+      "kind": "keyword"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*(?:public\\s+|private\\s+|static\\s+)*func\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "function",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*(?:public\\s+|private\\s+)?(?:struct|class|enum|protocol|actor)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "struct",
+      "nameGroup": 1
+    }
+  ]
+}

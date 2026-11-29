@@ -1,0 +1,21 @@
+{
+  "completions": [
+    {
+      "label": "```rust",
+      "kind": "snippet",
+      "detail": "Rust code fence"
+    },
+    {
+      "label": "[link](url)",
+      "kind": "snippet",
+      "detail": "Markdown hyperlink"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*#{1,6}\\s+(.+)$",
+      "kind": "module",
+      "nameGroup": 1
+    }
+  ]
+}

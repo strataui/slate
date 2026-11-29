@@ -1,0 +1,27 @@
+{
+  "Def": {
+    "prefix": "def",
+    "body": [
+      "def ${1:name}(${2:args}):",
+      "    $0"
+    ],
+    "description": "Python function"
+  },
+  "Class": {
+    "prefix": "class",
+    "body": [
+      "class ${1:Name}:",
+      "    def __init__(self):",
+      "        $0"
+    ],
+    "description": "Python class"
+  },
+  "Main": {
+    "prefix": "ifmain",
+    "body": [
+      "if __name__ == \"__main__\":",
+      "    $0"
+    ],
+    "description": "Main module guard"
+  }
+}

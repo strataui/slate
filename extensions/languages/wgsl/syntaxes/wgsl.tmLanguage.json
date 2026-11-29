@@ -1,0 +1,121 @@
+{
+  "name": "WGSL",
+  "scopeName": "source.wgsl",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "meta.attribute.wgsl",
+      "match": "@[A-Za-z_][A-Za-z0-9_\\.]*|#!?\\[[^\\]]*\\]"
+    },
+    {
+      "name": "keyword.control.wgsl",
+      "match": "\\b(?:if|else|switch|case|default|for|while|loop|return|break|continue|discard)\\b"
+    },
+    {
+      "name": "keyword.other.wgsl",
+      "match": "\\b(?:fn|let|var|const|override|struct|alias|uniform|storage|workgroup|private|function|read|read_write|write)\\b"
+    },
+    {
+      "name": "constant.language.boolean.wgsl",
+      "match": "\\b(?:true|false)\\b"
+    },
+    {
+      "name": "support.type.wgsl",
+      "match": "\\b(?:f32|f16|i32|u32|bool|vec2|vec3|vec4|mat2x2|mat3x3|mat4x4|array|texture_2d|sampler)\\b"
+    },
+    {
+      "name": "entity.name.function.wgsl",
+      "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()"
+    },
+    {
+      "name": "entity.name.type.wgsl",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.wgsl",
+      "match": "->|=>|::|&&|\\|\\||==|!=|<=|>=|\\+=|-=|\\*=|/=|[+\\-*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.wgsl",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.documentation.wgsl",
+          "match": "///.*$|//!.*$"
+        },
+        {
+          "name": "comment.block.documentation.wgsl",
+          "begin": "/\\*\\*",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.line.double-slash.wgsl",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.wgsl",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.wgsl",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.wgsl",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.wgsl",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.wgsl",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.wgsl",
+          "match": "\\b0[xX][0-9a-fA-F_]+\\b"
+        },
+        {
+          "name": "constant.numeric.binary.wgsl",
+          "match": "\\b0[bB][01_]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.wgsl",
+          "match": "\\b[0-9][0-9_]*\\.[0-9_]+(?:[eE][+-]?[0-9_]+)?\\b"
+        },
+        {
+          "name": "constant.numeric.integer.wgsl",
+          "match": "\\b[0-9][0-9_]*\\b"
+        }
+      ]
+    }
+  }
+}

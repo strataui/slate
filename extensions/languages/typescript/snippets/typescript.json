@@ -1,0 +1,25 @@
+{
+  "ArrowFn": {
+    "prefix": "afn",
+    "body": [
+      "const ${1:name} = (${2:args}) => {",
+      "  $0",
+      "};"
+    ],
+    "description": "Arrow function"
+  },
+  "Interface": {
+    "prefix": "int",
+    "body": [
+      "export interface ${1:Name} {",
+      "  ${2:id}: ${3:string};",
+      "}"
+    ],
+    "description": "TypeScript interface"
+  },
+  "ConsoleLog": {
+    "prefix": "clg",
+    "body": "console.log(${1:value});",
+    "description": "Log to console"
+  }
+}

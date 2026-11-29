@@ -1,0 +1,19 @@
+{
+  "completions": [
+    {
+      "label": "svg",
+      "kind": "keyword"
+    },
+    {
+      "label": "path",
+      "kind": "keyword"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "<([A-Za-z_][A-Za-z0-9_:\\-]*)\\s+[^>]*id=[\\\"']([^\\\"']+)[\\\"']",
+      "kind": "property",
+      "nameGroup": 2
+    }
+  ]
+}

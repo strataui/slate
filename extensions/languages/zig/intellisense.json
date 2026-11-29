@@ -1,0 +1,20 @@
+{
+  "completions": [
+    {
+      "label": "@import",
+      "kind": "function",
+      "insertText": "@import(\"std\")"
+    },
+    {
+      "label": "std.debug.print",
+      "kind": "function"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*(?:pub\\s+)?fn\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "function",
+      "nameGroup": 1
+    }
+  ]
+}

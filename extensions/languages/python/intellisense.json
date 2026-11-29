@@ -1,0 +1,72 @@
+{
+  "triggerCharacters": [
+    "."
+  ],
+  "completions": [
+    {
+      "label": "print",
+      "kind": "function",
+      "detail": "def print(*values, sep=' ', end='\\n')",
+      "insertText": "print()"
+    },
+    {
+      "label": "len",
+      "kind": "function",
+      "detail": "def len(obj) -> int",
+      "insertText": "len()"
+    },
+    {
+      "label": "range",
+      "kind": "function",
+      "detail": "class range(stop)",
+      "insertText": "range()"
+    },
+    {
+      "label": "enumerate",
+      "kind": "function",
+      "detail": "class enumerate(iterable, start=0)"
+    },
+    {
+      "label": "dataclass",
+      "kind": "keyword",
+      "detail": "@dataclasses.dataclass",
+      "insertText": "@dataclass"
+    },
+    {
+      "label": "Path",
+      "kind": "struct",
+      "detail": "class pathlib.Path"
+    },
+    {
+      "label": "asyncio.run",
+      "kind": "function",
+      "detail": "def run(main)"
+    }
+  ],
+  "hovers": {
+    "print": {
+      "title": "def print(*objects, sep=' ', end='\\n')",
+      "markdown": "Prints objects to the text stream file."
+    },
+    "dataclass": {
+      "title": "@dataclasses.dataclass",
+      "markdown": "Decorator that auto-generates `__init__`, `__repr__`, and `__eq__`."
+    },
+    "Path": {
+      "title": "class pathlib.Path",
+      "markdown": "Object-oriented filesystem path representation."
+    }
+  },
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*(?:async\\s+)?def\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "function",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*class\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "class",
+      "nameGroup": 1
+    }
+  ]
+}

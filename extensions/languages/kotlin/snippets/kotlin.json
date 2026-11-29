@@ -1,0 +1,11 @@
+{
+  "Fun": {
+    "prefix": "fun",
+    "body": [
+      "fun ${1:name}(${2:args}) {",
+      "    $0",
+      "}"
+    ],
+    "description": "Kotlin function"
+  }
+}

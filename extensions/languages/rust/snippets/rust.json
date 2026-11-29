@@ -1,0 +1,45 @@
+{
+  "Function": {
+    "prefix": "fn",
+    "body": [
+      "fn ${1:name}(${2:args}) -> ${3:()} {",
+      "    $0",
+      "}"
+    ],
+    "description": "Define a Rust function"
+  },
+  "Struct": {
+    "prefix": "struct",
+    "body": [
+      "#[derive(Debug, Clone)]",
+      "pub struct ${1:Name} {",
+      "    pub ${2:field}: ${3:String},",
+      "}"
+    ],
+    "description": "Define a derived struct"
+  },
+  "Match": {
+    "prefix": "match",
+    "body": [
+      "match ${1:expr} {",
+      "    ${2:pattern} => $0,",
+      "}"
+    ],
+    "description": "Match expression"
+  },
+  "Test": {
+    "prefix": "test",
+    "body": [
+      "#[test]",
+      "fn test_${1:name}() {",
+      "    $0",
+      "}"
+    ],
+    "description": "Rust unit test"
+  },
+  "Println": {
+    "prefix": "pr",
+    "body": "println!(\"{:?}\", ${1:val});",
+    "description": "Print debug value"
+  }
+}

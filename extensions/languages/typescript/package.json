@@ -1,0 +1,92 @@
+{
+  "name": "slate-lang-typescript",
+  "displayName": "TypeScript & JavaScript IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "TypeScript & JavaScript IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "typescript",
+        "aliases": [
+          "TypeScript",
+          "ts",
+          "tsx"
+        ],
+        "extensions": [
+          ".ts",
+          ".tsx",
+          ".mts",
+          ".cts"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "javascript",
+        "aliases": [
+          "JavaScript",
+          "js",
+          "jsx"
+        ],
+        "extensions": [
+          ".js",
+          ".jsx",
+          ".mjs",
+          ".cjs"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "typescript",
+        "scopeName": "source.ts",
+        "path": "./syntaxes/typescript.tmLanguage.json"
+      },
+      {
+        "language": "javascript",
+        "scopeName": "source.js",
+        "path": "./syntaxes/javascript.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "typescript",
+        "path": "./snippets/typescript.json"
+      },
+      {
+        "language": "javascript",
+        "path": "./snippets/javascript.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "typescript",
+      "command": "typescript-language-server",
+      "args": [
+        "--stdio"
+      ],
+      "rootMarkers": [
+        "tsconfig.json",
+        "package.json"
+      ]
+    },
+    "lspServers": [
+      {
+        "language": "javascript",
+        "command": "typescript-language-server",
+        "args": [
+          "--stdio"
+        ],
+        "rootMarkers": [
+          "package.json"
+        ]
+      }
+    ]
+  }
+}

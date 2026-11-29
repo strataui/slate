@@ -1,0 +1,12 @@
+{
+  "Package": {
+    "prefix": "pkg",
+    "body": [
+      "[package]",
+      "name = \"${1:crate}\"",
+      "version = \"0.1.0\"",
+      "edition = \"2021\""
+    ],
+    "description": "Cargo package header"
+  }
+}

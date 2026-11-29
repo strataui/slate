@@ -1,0 +1,51 @@
+{
+  "name": "slate-lang-php",
+  "displayName": "PHP Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "PHP Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "php",
+        "aliases": [
+          "PHP",
+          "php"
+        ],
+        "extensions": [
+          ".php",
+          ".phtml"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "php",
+        "scopeName": "source.php",
+        "path": "./syntaxes/php.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "php",
+        "path": "./snippets/php.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "php",
+      "command": "intelephense",
+      "args": [
+        "--stdio"
+      ],
+      "rootMarkers": [
+        "composer.json"
+      ]
+    }
+  }
+}

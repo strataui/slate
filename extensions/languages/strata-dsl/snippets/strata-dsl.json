@@ -1,0 +1,13 @@
+{
+  "Component": {
+    "prefix": "comp",
+    "body": [
+      "component ${1:Panel} {",
+      "    view {",
+      "        $0",
+      "    }",
+      "}"
+    ],
+    "description": "Strata DSL component"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "completions": [
+    {
+      "label": "print",
+      "kind": "function"
+    },
+    {
+      "label": "ipairs",
+      "kind": "function"
+    },
+    {
+      "label": "pairs",
+      "kind": "function"
+    },
+    {
+      "label": "table.insert",
+      "kind": "function"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*(?:local\\s+)?function\\s+([A-Za-z_][A-Za-z0-9_.:]*)",
+      "kind": "function",
+      "nameGroup": 1
+    }
+  ]
+}

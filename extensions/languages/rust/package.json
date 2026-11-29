@@ -1,0 +1,48 @@
+{
+  "name": "slate-lang-rust",
+  "displayName": "Rust Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Rust Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "rust",
+        "aliases": [
+          "Rust",
+          "rs"
+        ],
+        "extensions": [
+          ".rs"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "rust",
+        "scopeName": "source.rust",
+        "path": "./syntaxes/rust.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "rust",
+        "path": "./snippets/rust.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "rust",
+      "command": "rust-analyzer",
+      "args": [],
+      "rootMarkers": [
+        "Cargo.toml"
+      ]
+    }
+  }
+}

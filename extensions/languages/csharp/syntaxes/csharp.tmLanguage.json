@@ -1,0 +1,117 @@
+{
+  "name": "C#",
+  "scopeName": "source.cs",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "keyword.control.cs",
+      "match": "\\b(?:if|else|switch|case|default|for|foreach|while|do|return|break|continue|try|catch|finally|throw|await|yield)\\b"
+    },
+    {
+      "name": "keyword.other.cs",
+      "match": "\\b(?:using|namespace|public|private|protected|internal|class|struct|record|interface|enum|static|readonly|const|virtual|override|abstract|sealed|async|var|new|this|base|void|partial|get|set|init)\\b"
+    },
+    {
+      "name": "constant.language.boolean.cs",
+      "match": "\\b(?:true|false|null)\\b"
+    },
+    {
+      "name": "support.type.cs",
+      "match": "\\b(?:string|int|long|double|float|decimal|bool|byte|char|object|Task|List|Dictionary|IEnumerable|Span)\\b"
+    },
+    {
+      "name": "entity.name.function.cs",
+      "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()"
+    },
+    {
+      "name": "entity.name.type.cs",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.cs",
+      "match": "->|=>|::|&&|\\|\\||==|!=|<=|>=|\\+=|-=|\\*=|/=|[+\\-*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.cs",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.documentation.cs",
+          "match": "///.*$|//!.*$"
+        },
+        {
+          "name": "comment.block.documentation.cs",
+          "begin": "/\\*\\*",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.line.double-slash.cs",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.cs",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.cs",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.cs",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.cs",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.cs",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.cs",
+          "match": "\\b0[xX][0-9a-fA-F_]+\\b"
+        },
+        {
+          "name": "constant.numeric.binary.cs",
+          "match": "\\b0[bB][01_]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.cs",
+          "match": "\\b[0-9][0-9_]*\\.[0-9_]+(?:[eE][+-]?[0-9_]+)?\\b"
+        },
+        {
+          "name": "constant.numeric.integer.cs",
+          "match": "\\b[0-9][0-9_]*\\b"
+        }
+      ]
+    }
+  }
+}

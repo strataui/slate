@@ -1,0 +1,95 @@
+{
+  "name": "Nix",
+  "scopeName": "source.nix",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "keyword.control.nix",
+      "match": "\\b(?:if|then|else)\\b"
+    },
+    {
+      "name": "keyword.other.nix",
+      "match": "\\b(?:let|in|with|inherit|rec|assert|import|builtins)\\b"
+    },
+    {
+      "name": "constant.language.boolean.nix",
+      "match": "\\b(?:true|false|null)\\b"
+    },
+    {
+      "name": "support.type.nix",
+      "match": "\\b(?:pkgs|lib|stdenv|mkDerivation|mkShell)\\b"
+    },
+    {
+      "name": "entity.name.function.nix",
+      "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()"
+    },
+    {
+      "name": "keyword.operator.nix",
+      "match": "==|!=|<=|>=|\\+=|-=|\\*=|/=|=>|->|[+\\-*/%=<>!&|^~:]"
+    },
+    {
+      "name": "punctuation.nix",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.nix",
+          "match": "#.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.nix",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.nix",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.nix",
+          "match": "\\b0[xX][0-9a-fA-F_]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.nix",
+          "match": "\\b[0-9][0-9_]*\\.[0-9_]+\\b"
+        },
+        {
+          "name": "constant.numeric.integer.nix",
+          "match": "\\b[0-9][0-9_]*\\b"
+        }
+      ]
+    }
+  }
+}

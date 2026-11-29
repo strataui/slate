@@ -1,0 +1,7 @@
+{
+  "ConsoleWrite": {
+    "prefix": "cw",
+    "body": "Console.WriteLine(${1:val});",
+    "description": "Write line to console"
+  }
+}

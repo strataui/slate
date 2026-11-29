@@ -1,0 +1,14 @@
+{
+  "Flake": {
+    "prefix": "flake",
+    "body": [
+      "{",
+      "  description = \"${1:Flake}\";",
+      "  outputs = { self, nixpkgs }: {",
+      "    $0",
+      "  };",
+      "}"
+    ],
+    "description": "Nix flake skeleton"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "Main": {
+    "prefix": "main",
+    "body": [
+      "int main(int argc, char** argv) {",
+      "    $0",
+      "    return 0;",
+      "}"
+    ],
+    "description": "C/C++ main function"
+  },
+  "Class": {
+    "prefix": "class",
+    "body": [
+      "class ${1:Name} {",
+      "public:",
+      "    ${1:Name}();",
+      "};"
+    ],
+    "description": "C++ class declaration"
+  }
+}

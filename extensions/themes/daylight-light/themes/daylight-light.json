@@ -1,0 +1,16 @@
+{
+  "name": "Light Modern",
+  "type": "light",
+  "colors": {
+    "editor.background": "#ffffff",
+    "editor.foreground": "#1f2328",
+    "titleBar.activeBackground": "#f8f8f8",
+    "sideBar.background": "#f8f8f8",
+    "activityBar.background": "#f8f8f8",
+    "panel.background": "#f8f8f8",
+    "statusBar.background": "#f8f8f8",
+    "statusBar.foreground": "#3b3b3b",
+    "list.activeSelectionBackground": "#0060c0",
+    "focusBorder": "#005fb8"
+  }
+}

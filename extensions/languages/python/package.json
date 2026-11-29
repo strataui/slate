@@ -1,0 +1,53 @@
+{
+  "name": "slate-lang-python",
+  "displayName": "Python Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Python Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "python",
+        "aliases": [
+          "Python",
+          "py"
+        ],
+        "extensions": [
+          ".py",
+          ".pyi",
+          ".pyw"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "python",
+        "scopeName": "source.python",
+        "path": "./syntaxes/python.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "python",
+        "path": "./snippets/python.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "python",
+      "command": "pyright-langserver",
+      "args": [
+        "--stdio"
+      ],
+      "rootMarkers": [
+        "pyproject.toml",
+        "setup.py"
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "strata.midnight-amber",
+  "name": "Midnight Amber Theme",
+  "version": "1.0.0",
+  "publisher": "strata",
+  "description": "Warm dark obsidian workbench and glowing amber gold syntax accents for late-night engineering.",
+  "runtime": "declarative",
+  "categories": ["Themes"],
+  "capabilities": ["themes"],
+  "activation_events": ["*"],
+  "contributes": {
+    "themes": [
+      {
+        "id": "midnight-amber",
+        "label": "Midnight Amber",
+        "path": "themes/midnight-amber.json"
+      }
+    ]
+  }
+}

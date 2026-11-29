@@ -1,0 +1,44 @@
+{
+  "name": "slate-lang-makefile",
+  "displayName": "Makefile Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Makefile Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "makefile",
+        "aliases": [
+          "Makefile",
+          "make"
+        ],
+        "extensions": [
+          ".mk",
+          ".mak"
+        ],
+        "filenames": [
+          "Makefile",
+          "GNUmakefile"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "makefile",
+        "scopeName": "source.makefile",
+        "path": "./syntaxes/makefile.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "makefile",
+        "path": "./snippets/makefile.json"
+      }
+    ],
+    "intellisense": "./intellisense.json"
+  }
+}

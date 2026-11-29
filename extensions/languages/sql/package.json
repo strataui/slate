@@ -1,0 +1,48 @@
+{
+  "name": "slate-lang-sql",
+  "displayName": "SQL Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "SQL Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "sql",
+        "aliases": [
+          "SQL",
+          "sql"
+        ],
+        "extensions": [
+          ".sql"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "sql",
+        "scopeName": "source.sql",
+        "path": "./syntaxes/sql.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "sql",
+        "path": "./snippets/sql.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "sql",
+      "command": "sqls",
+      "args": [],
+      "rootMarkers": [
+        ".git"
+      ]
+    }
+  }
+}

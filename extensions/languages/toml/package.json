@@ -1,0 +1,55 @@
+{
+  "name": "slate-lang-toml",
+  "displayName": "TOML Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "TOML Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "toml",
+        "aliases": [
+          "TOML",
+          "toml"
+        ],
+        "extensions": [
+          ".toml"
+        ],
+        "filenames": [
+          "Cargo.toml",
+          "Cargo.lock",
+          "pyproject.toml"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "toml",
+        "scopeName": "source.toml",
+        "path": "./syntaxes/toml.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "toml",
+        "path": "./snippets/toml.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "toml",
+      "command": "taplo",
+      "args": [
+        "lsp",
+        "stdio"
+      ],
+      "rootMarkers": [
+        "Cargo.toml"
+      ]
+    }
+  }
+}

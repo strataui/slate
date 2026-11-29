@@ -1,0 +1,19 @@
+{
+  "name": "slate-icon-theme-none",
+  "displayName": "None",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Disable file icons in Explorer and editor tabs.",
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "iconThemes": [
+      {
+        "id": "none",
+        "label": "None",
+        "path": "./none-icon-theme.json"
+      }
+    ]
+  }
+}

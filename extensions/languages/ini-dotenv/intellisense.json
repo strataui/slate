@@ -1,0 +1,19 @@
+{
+  "completions": [
+    {
+      "label": "PORT=",
+      "kind": "property"
+    },
+    {
+      "label": "RUST_LOG=",
+      "kind": "property"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*\\[([^\\]]+)\\]",
+      "kind": "module",
+      "nameGroup": 1
+    }
+  ]
+}

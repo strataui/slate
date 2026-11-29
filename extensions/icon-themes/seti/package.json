@@ -1,0 +1,19 @@
+{
+  "name": "slate-icon-theme-seti",
+  "displayName": "Seti (Slate)",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Vibrant multi-color Seti-style vector file icons for 35+ file types.",
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "iconThemes": [
+      {
+        "id": "seti",
+        "label": "Seti (Slate)",
+        "path": "./seti-icon-theme.json"
+      }
+    ]
+  }
+}

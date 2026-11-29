@@ -1,0 +1,33 @@
+{
+  "Func": {
+    "prefix": "func",
+    "body": [
+      "func ${1:name}(${2:args}) ${3:error} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Declare a Go function"
+  },
+  "IfErr": {
+    "prefix": "iferr",
+    "body": [
+      "if err != nil {",
+      "\treturn ${1:err}",
+      "}"
+    ],
+    "description": "Idiomatic Go error check"
+  },
+  "Main": {
+    "prefix": "main",
+    "body": [
+      "package main",
+      "",
+      "import \"fmt\"",
+      "",
+      "func main() {",
+      "\tfmt.Println(\"hello\")",
+      "}"
+    ],
+    "description": "Go main entrypoint"
+  }
+}

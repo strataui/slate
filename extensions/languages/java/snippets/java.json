@@ -1,0 +1,16 @@
+{
+  "Main": {
+    "prefix": "psvm",
+    "body": [
+      "public static void main(String[] args) {",
+      "    $0",
+      "}"
+    ],
+    "description": "Java main method"
+  },
+  "SysOut": {
+    "prefix": "sout",
+    "body": "System.out.println(${1:val});",
+    "description": "Print to stdout"
+  }
+}

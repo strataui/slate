@@ -1,0 +1,49 @@
+{
+  "name": "XML",
+  "scopeName": "text.xml",
+  "patterns": [
+    {
+      "name": "comment.block.html",
+      "begin": "<!--",
+      "end": "-->"
+    },
+    {
+      "name": "meta.tag.doctype.html",
+      "match": "<!DOCTYPE[^>]*>"
+    },
+    {
+      "name": "meta.tag.html",
+      "begin": "(</?)([A-Za-z][A-Za-z0-9\\-]*)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.html"
+        },
+        "2": {
+          "name": "entity.name.tag.html"
+        }
+      },
+      "end": "/?>",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.tag.html"
+        }
+      },
+      "patterns": [
+        {
+          "name": "entity.other.attribute-name.html",
+          "match": "\\b[a-zA-Z_:][a-zA-Z0-9_:\\-]*"
+        },
+        {
+          "name": "string.quoted.double.html",
+          "begin": "\"",
+          "end": "\""
+        },
+        {
+          "name": "string.quoted.single.html",
+          "begin": "'",
+          "end": "'"
+        }
+      ]
+    }
+  ]
+}

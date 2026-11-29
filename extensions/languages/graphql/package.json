@@ -1,0 +1,54 @@
+{
+  "name": "slate-lang-graphql",
+  "displayName": "GraphQL Schema & Query Language",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "GraphQL Schema & Query Language — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "graphql",
+        "aliases": [
+          "GraphQL",
+          "gql"
+        ],
+        "extensions": [
+          ".graphql",
+          ".gql"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "graphql",
+        "scopeName": "source.graphql",
+        "path": "./syntaxes/graphql.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "graphql",
+        "path": "./snippets/graphql.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "graphql",
+      "command": "graphql-lsp",
+      "args": [
+        "server",
+        "-m",
+        "stream"
+      ],
+      "rootMarkers": [
+        ".graphqlrc",
+        "package.json"
+      ]
+    }
+  }
+}

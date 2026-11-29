@@ -1,0 +1,29 @@
+{
+  "triggerCharacters": [
+    "\""
+  ],
+  "completions": [
+    {
+      "label": "true",
+      "kind": "constant",
+      "detail": "JSON boolean true"
+    },
+    {
+      "label": "false",
+      "kind": "constant",
+      "detail": "JSON boolean false"
+    },
+    {
+      "label": "null",
+      "kind": "constant",
+      "detail": "JSON null literal"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^\\s{0,4}\"([^\"]+)\"\\s*:\\s*[\\{\\[]",
+      "kind": "property",
+      "nameGroup": 1
+    }
+  ]
+}

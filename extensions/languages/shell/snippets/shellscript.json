@@ -1,0 +1,12 @@
+{
+  "Shebang": {
+    "prefix": "shebang",
+    "body": [
+      "#!/usr/bin/env bash",
+      "set -euo pipefail",
+      "",
+      "$0"
+    ],
+    "description": "Strict bash header"
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "name": "Swift",
+  "scopeName": "source.swift",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "meta.attribute.swift",
+      "match": "@[A-Za-z_][A-Za-z0-9_\\.]*|#!?\\[[^\\]]*\\]"
+    },
+    {
+      "name": "keyword.control.swift",
+      "match": "\\b(?:if|else|guard|switch|case|default|for|in|while|repeat|return|break|continue|do|try|catch|throw|defer|await)\\b"
+    },
+    {
+      "name": "keyword.other.swift",
+      "match": "\\b(?:import|func|let|var|struct|class|enum|protocol|extension|actor|init|deinit|public|private|internal|fileprivate|open|static|mutating|async|throws|rethrows|self|Self|typealias)\\b"
+    },
+    {
+      "name": "constant.language.boolean.swift",
+      "match": "\\b(?:true|false|nil)\\b"
+    },
+    {
+      "name": "support.type.swift",
+      "match": "\\b(?:Int|Double|Float|Bool|String|Void|Array|Dictionary|Set|Optional|Result|Task)\\b"
+    },
+    {
+      "name": "entity.name.function.swift",
+      "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()"
+    },
+    {
+      "name": "entity.name.type.swift",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.swift",
+      "match": "->|=>|::|&&|\\|\\||==|!=|<=|>=|\\+=|-=|\\*=|/=|[+\\-*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.swift",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.documentation.swift",
+          "match": "///.*$|//!.*$"
+        },
+        {
+          "name": "comment.block.documentation.swift",
+          "begin": "/\\*\\*",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.line.double-slash.swift",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.swift",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.swift",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.swift",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.swift",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.swift",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.swift",
+          "match": "\\b0[xX][0-9a-fA-F_]+\\b"
+        },
+        {
+          "name": "constant.numeric.binary.swift",
+          "match": "\\b0[bB][01_]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.swift",
+          "match": "\\b[0-9][0-9_]*\\.[0-9_]+(?:[eE][+-]?[0-9_]+)?\\b"
+        },
+        {
+          "name": "constant.numeric.integer.swift",
+          "match": "\\b[0-9][0-9_]*\\b"
+        }
+      ]
+    }
+  }
+}

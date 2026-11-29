@@ -1,0 +1,24 @@
+{
+  "completions": [
+    {
+      "label": "set -euo pipefail",
+      "kind": "snippet",
+      "detail": "Strict mode"
+    },
+    {
+      "label": "export",
+      "kind": "keyword"
+    },
+    {
+      "label": "echo",
+      "kind": "function"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*(?:function\\s+)?([A-Za-z_][A-Za-z0-9_]*)\\s*\\(\\)\\s*\\{",
+      "kind": "function",
+      "nameGroup": 1
+    }
+  ]
+}

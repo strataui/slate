@@ -1,0 +1,51 @@
+{
+  "name": "slate-lang-zig",
+  "displayName": "Zig Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Zig Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "zig",
+        "aliases": [
+          "Zig",
+          "zig"
+        ],
+        "extensions": [
+          ".zig",
+          ".zon"
+        ],
+        "filenames": [
+          "build.zig"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "zig",
+        "scopeName": "source.zig",
+        "path": "./syntaxes/zig.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "zig",
+        "path": "./snippets/zig.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "zig",
+      "command": "zls",
+      "args": [],
+      "rootMarkers": [
+        "build.zig"
+      ]
+    }
+  }
+}

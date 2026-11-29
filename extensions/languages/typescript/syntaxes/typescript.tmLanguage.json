@@ -1,0 +1,132 @@
+{
+  "name": "TypeScript",
+  "scopeName": "source.ts",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "meta.attribute.ts",
+      "match": "@[A-Za-z_][A-Za-z0-9_\\.]*|#!?\\[[^\\]]*\\]"
+    },
+    {
+      "name": "keyword.control.ts",
+      "match": "\\b(?:if|else|switch|case|for|while|do|return|break|continue|try|catch|finally|throw|await|yield)\\b"
+    },
+    {
+      "name": "keyword.other.ts",
+      "match": "\\b(?:const|let|var|function|class|interface|type|enum|namespace|import|export|from|default|extends|implements|new|this|super|typeof|keyof|instanceof|readonly|private|public|protected|abstract|async|declare|as|in|of|void)\\b"
+    },
+    {
+      "name": "constant.language.boolean.ts",
+      "match": "\\b(?:true|false|null|undefined)\\b"
+    },
+    {
+      "name": "support.type.ts",
+      "match": "\\b(?:string|number|boolean|any|unknown|never|object|symbol|bigint|Promise|Array|Record|Partial|Required|Map|Set|HTMLElement)\\b"
+    },
+    {
+      "name": "entity.name.function.ts",
+      "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()"
+    },
+    {
+      "name": "entity.name.type.ts",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.ts",
+      "match": "->|=>|::|&&|\\|\\||==|!=|<=|>=|\\+=|-=|\\*=|/=|[+\\-*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.ts",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.documentation.ts",
+          "match": "///.*$|//!.*$"
+        },
+        {
+          "name": "comment.block.documentation.ts",
+          "begin": "/\\*\\*",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.line.double-slash.ts",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.ts",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.template.ts",
+          "begin": "`",
+          "end": "`",
+          "patterns": [
+            {
+              "name": "constant.character.escape.ts",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.double.ts",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.ts",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.ts",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.ts",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.ts",
+          "match": "\\b0[xX][0-9a-fA-F_]+\\b"
+        },
+        {
+          "name": "constant.numeric.binary.ts",
+          "match": "\\b0[bB][01_]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.ts",
+          "match": "\\b[0-9][0-9_]*\\.[0-9_]+(?:[eE][+-]?[0-9_]+)?\\b"
+        },
+        {
+          "name": "constant.numeric.integer.ts",
+          "match": "\\b[0-9][0-9_]*\\b"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "SQL",
+  "scopeName": "source.sql",
+  "patterns": [
+    {
+      "name": "comment.line.double-dash.sql",
+      "match": "--.*$"
+    },
+    {
+      "name": "comment.block.sql",
+      "begin": "/\\*",
+      "end": "\\*/"
+    },
+    {
+      "name": "string.quoted.single.sql",
+      "begin": "'",
+      "end": "'"
+    },
+    {
+      "name": "keyword.control.sql",
+      "match": "(?i)\\b(?:SELECT|FROM|WHERE|JOIN|LEFT|RIGHT|INNER|OUTER|ON|GROUP|BY|ORDER|HAVING|LIMIT|OFFSET|UNION|CASE|WHEN|THEN|ELSE|END)\\b"
+    },
+    {
+      "name": "keyword.other.sql",
+      "match": "(?i)\\b(?:CREATE|TABLE|INDEX|VIEW|DROP|ALTER|INSERT|INTO|VALUES|UPDATE|SET|DELETE|PRIMARY|KEY|FOREIGN|REFERENCES|NOT|NULL|UNIQUE|DEFAULT|CONSTRAINT|BEGIN|COMMIT|ROLLBACK|AS|AND|OR|IN|IS|LIKE|EXISTS|DISTINCT)\\b"
+    },
+    {
+      "name": "support.type.sql",
+      "match": "(?i)\\b(?:INT|INTEGER|BIGINT|SMALLINT|TEXT|VARCHAR|CHAR|BOOLEAN|BOOL|REAL|FLOAT|DOUBLE|NUMERIC|DECIMAL|BLOB|TIMESTAMP|DATE|UUID|JSON|JSONB)\\b"
+    },
+    {
+      "name": "constant.numeric.sql",
+      "match": "\\b[0-9]+(?:\\.[0-9]+)?\\b"
+    },
+    {
+      "name": "punctuation.sql",
+      "match": "[(),;.]"
+    }
+  ]
+}

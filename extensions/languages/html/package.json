@@ -1,0 +1,53 @@
+{
+  "name": "slate-lang-html",
+  "displayName": "HTML Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "HTML Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "html",
+        "aliases": [
+          "HTML",
+          "htm"
+        ],
+        "extensions": [
+          ".html",
+          ".htm",
+          ".xhtml"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "html",
+        "scopeName": "text.html.basic",
+        "path": "./syntaxes/html.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "html",
+        "path": "./snippets/html.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "html",
+      "command": "vscode-html-language-server",
+      "args": [
+        "--stdio"
+      ],
+      "rootMarkers": [
+        "index.html",
+        "package.json"
+      ]
+    }
+  }
+}

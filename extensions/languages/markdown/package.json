@@ -1,0 +1,54 @@
+{
+  "name": "slate-lang-markdown",
+  "displayName": "Markdown Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Markdown Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "markdown",
+        "aliases": [
+          "Markdown",
+          "md"
+        ],
+        "extensions": [
+          ".md",
+          ".markdown",
+          ".mdx"
+        ],
+        "filenames": [
+          "README.md"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "markdown",
+        "scopeName": "text.html.markdown",
+        "path": "./syntaxes/markdown.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "markdown",
+        "path": "./snippets/markdown.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "markdown",
+      "command": "marksman",
+      "args": [
+        "server"
+      ],
+      "rootMarkers": [
+        ".git"
+      ]
+    }
+  }
+}

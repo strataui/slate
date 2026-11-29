@@ -1,0 +1,28 @@
+{
+  "completions": [
+    {
+      "label": "println",
+      "kind": "function"
+    },
+    {
+      "label": "listOf",
+      "kind": "function"
+    },
+    {
+      "label": "mapOf",
+      "kind": "function"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*(?:(?:public|private|internal|override|suspend|inline)\\s+)*fun\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "function",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*(?:data\\s+|sealed\\s+)?(?:class|interface|object)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "class",
+      "nameGroup": 1
+    }
+  ]
+}

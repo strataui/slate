@@ -1,0 +1,84 @@
+{
+  "name": "slate-lang-c-cpp",
+  "displayName": "C / C++ Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "C / C++ Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "cpp",
+        "aliases": [
+          "C++",
+          "cpp",
+          "cxx"
+        ],
+        "extensions": [
+          ".cpp",
+          ".cc",
+          ".cxx",
+          ".hpp",
+          ".hh",
+          ".hxx"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "c",
+        "aliases": [
+          "C",
+          "c"
+        ],
+        "extensions": [
+          ".c",
+          ".h"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "cpp",
+        "scopeName": "source.cpp",
+        "path": "./syntaxes/cpp.tmLanguage.json"
+      },
+      {
+        "language": "c",
+        "scopeName": "source.c",
+        "path": "./syntaxes/c.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "cpp",
+        "path": "./snippets/cpp.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "cpp",
+      "command": "clangd",
+      "args": [],
+      "rootMarkers": [
+        "compile_commands.json",
+        "CMakeLists.txt"
+      ]
+    },
+    "lspServers": [
+      {
+        "language": "c",
+        "command": "clangd",
+        "args": [],
+        "rootMarkers": [
+          "compile_commands.json",
+          "Makefile"
+        ]
+      }
+    ]
+  }
+}

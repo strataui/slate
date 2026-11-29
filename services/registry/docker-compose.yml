@@ -1,0 +1,20 @@
+services:
+  registry:
+    build: .
+    container_name: strata-extension-registry
+    ports:
+      - "8080:8080"
+    environment:
+      STRATA_REGISTRY_ADDR: ":8080"
+      STRATA_REGISTRY_DATA_DIR: "/data"
+      STRATA_REGISTRY_RATE_LIMIT: "120"
+    volumes:
+      - registry-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  registry-data:

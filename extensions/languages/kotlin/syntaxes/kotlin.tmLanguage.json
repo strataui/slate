@@ -1,0 +1,121 @@
+{
+  "name": "Kotlin",
+  "scopeName": "source.kotlin",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "meta.attribute.kotlin",
+      "match": "@[A-Za-z_][A-Za-z0-9_\\.]*|#!?\\[[^\\]]*\\]"
+    },
+    {
+      "name": "keyword.control.kotlin",
+      "match": "\\b(?:if|else|when|for|while|do|return|break|continue|try|catch|finally|throw)\\b"
+    },
+    {
+      "name": "keyword.other.kotlin",
+      "match": "\\b(?:package|import|fun|val|var|class|data|sealed|object|interface|enum|companion|override|open|abstract|private|public|internal|suspend|inline|lateinit|is|as|in)\\b"
+    },
+    {
+      "name": "constant.language.boolean.kotlin",
+      "match": "\\b(?:true|false|null)\\b"
+    },
+    {
+      "name": "support.type.kotlin",
+      "match": "\\b(?:Int|Long|Double|Float|Boolean|String|Unit|Any|Nothing|List|Map|Set|Flow)\\b"
+    },
+    {
+      "name": "entity.name.function.kotlin",
+      "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()"
+    },
+    {
+      "name": "entity.name.type.kotlin",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.kotlin",
+      "match": "->|=>|::|&&|\\|\\||==|!=|<=|>=|\\+=|-=|\\*=|/=|[+\\-*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.kotlin",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.documentation.kotlin",
+          "match": "///.*$|//!.*$"
+        },
+        {
+          "name": "comment.block.documentation.kotlin",
+          "begin": "/\\*\\*",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.line.double-slash.kotlin",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.kotlin",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.kotlin",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.kotlin",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.kotlin",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.kotlin",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.kotlin",
+          "match": "\\b0[xX][0-9a-fA-F_]+\\b"
+        },
+        {
+          "name": "constant.numeric.binary.kotlin",
+          "match": "\\b0[bB][01_]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.kotlin",
+          "match": "\\b[0-9][0-9_]*\\.[0-9_]+(?:[eE][+-]?[0-9_]+)?\\b"
+        },
+        {
+          "name": "constant.numeric.integer.kotlin",
+          "match": "\\b[0-9][0-9_]*\\b"
+        }
+      ]
+    }
+  }
+}

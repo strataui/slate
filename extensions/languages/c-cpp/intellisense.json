@@ -1,0 +1,61 @@
+{
+  "triggerCharacters": [
+    ".",
+    ":",
+    ">"
+  ],
+  "completions": [
+    {
+      "label": "std::vector",
+      "kind": "struct",
+      "detail": "template<class T> class vector"
+    },
+    {
+      "label": "std::string",
+      "kind": "struct",
+      "detail": "basic_string<char>"
+    },
+    {
+      "label": "std::unique_ptr",
+      "kind": "struct",
+      "detail": "Smart pointer with exclusive ownership"
+    },
+    {
+      "label": "std::cout",
+      "kind": "variable",
+      "detail": "extern ostream cout"
+    },
+    {
+      "label": "printf",
+      "kind": "function",
+      "detail": "int printf(const char* fmt, ...)"
+    }
+  ],
+  "hovers": {
+    "vector": {
+      "title": "std::vector<T>",
+      "markdown": "Contiguous dynamic array container in `<vector>`."
+    },
+    "unique_ptr": {
+      "title": "std::unique_ptr<T>",
+      "markdown": "Zero-overhead RAII smart pointer owning a heap object."
+    }
+  },
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*(?:class|struct)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "struct",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*namespace\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "module",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*(?:[\\w:<>&*\\s]+)\\s+([A-Za-z_][A-Za-z0-9_:~]*)\\s*\\([^;]*\\)\\s*(?:const\\s*)?\\{",
+      "kind": "function",
+      "nameGroup": 1
+    }
+  ]
+}

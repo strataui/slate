@@ -1,0 +1,19 @@
+{
+  "name": "slate-theme-obsidian-dark",
+  "displayName": "Obsidian Dark",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "obsidian-dark",
+        "label": "Obsidian Dark",
+        "uiTheme": "dark",
+        "path": "./themes/obsidian-dark.json"
+      }
+    ]
+  }
+}

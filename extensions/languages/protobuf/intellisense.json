@@ -1,0 +1,28 @@
+{
+  "completions": [
+    {
+      "label": "syntax = \"proto3\";",
+      "kind": "snippet"
+    },
+    {
+      "label": "message",
+      "kind": "keyword"
+    },
+    {
+      "label": "service",
+      "kind": "keyword"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*(?:message|enum|service)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "struct",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*rpc\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "function",
+      "nameGroup": 1
+    }
+  ]
+}

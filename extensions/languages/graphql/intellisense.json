@@ -1,0 +1,23 @@
+{
+  "completions": [
+    {
+      "label": "query",
+      "kind": "keyword"
+    },
+    {
+      "label": "mutation",
+      "kind": "keyword"
+    },
+    {
+      "label": "ID!",
+      "kind": "type"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*(?:type|interface|input|enum|query|mutation)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "struct",
+      "nameGroup": 1
+    }
+  ]
+}

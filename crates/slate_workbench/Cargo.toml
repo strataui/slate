@@ -1,0 +1,20 @@
+[package]
+name = "slate-workbench"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Core workbench services and VS Code-class modular IDE shell for Slate."
+
+[dependencies]
+strata-editor = { workspace = true }
+slate-icons.workspace = true
+slate-plugin-api.workspace = true
+strata-dom.workspace = true
+strata-ui.workspace = true
+strata-ui-platform.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

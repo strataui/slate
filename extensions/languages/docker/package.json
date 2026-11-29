@@ -1,0 +1,53 @@
+{
+  "name": "slate-lang-docker",
+  "displayName": "Dockerfile Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Dockerfile Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "dockerfile",
+        "aliases": [
+          "Dockerfile",
+          "docker"
+        ],
+        "extensions": [
+          ".dockerfile"
+        ],
+        "filenames": [
+          "Dockerfile",
+          "Containerfile"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "dockerfile",
+        "scopeName": "source.dockerfile",
+        "path": "./syntaxes/dockerfile.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "dockerfile",
+        "path": "./snippets/dockerfile.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "dockerfile",
+      "command": "docker-langserver",
+      "args": [
+        "--stdio"
+      ],
+      "rootMarkers": [
+        "Dockerfile"
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "Func": {
+    "prefix": "func",
+    "body": [
+      "func ${1:name}(${2:args}) {",
+      "    $0",
+      "}"
+    ],
+    "description": "Swift function"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "Select": {
+    "prefix": "sel",
+    "body": "SELECT ${1:*} FROM ${2:table} WHERE ${3:id = 1};",
+    "description": "SELECT query"
+  }
+}

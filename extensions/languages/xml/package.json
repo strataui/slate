@@ -1,0 +1,55 @@
+{
+  "name": "slate-lang-xml",
+  "displayName": "XML & SVG Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "XML & SVG Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "xml",
+        "aliases": [
+          "XML",
+          "xml",
+          "svg"
+        ],
+        "extensions": [
+          ".xml",
+          ".svg",
+          ".xsd",
+          ".xsl",
+          ".plist",
+          ".urdf",
+          ".sdf"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "xml",
+        "scopeName": "text.xml",
+        "path": "./syntaxes/xml.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "xml",
+        "path": "./snippets/xml.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "xml",
+      "command": "lemminx",
+      "args": [],
+      "rootMarkers": [
+        ".git"
+      ]
+    }
+  }
+}

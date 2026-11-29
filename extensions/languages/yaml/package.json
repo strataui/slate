@@ -1,0 +1,51 @@
+{
+  "name": "slate-lang-yaml",
+  "displayName": "YAML Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "YAML Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "yaml",
+        "aliases": [
+          "YAML",
+          "yml"
+        ],
+        "extensions": [
+          ".yaml",
+          ".yml"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "yaml",
+        "scopeName": "source.yaml",
+        "path": "./syntaxes/yaml.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "yaml",
+        "path": "./snippets/yaml.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "yaml",
+      "command": "yaml-language-server",
+      "args": [
+        "--stdio"
+      ],
+      "rootMarkers": [
+        ".git"
+      ]
+    }
+  }
+}

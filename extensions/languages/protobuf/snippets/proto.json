@@ -1,0 +1,11 @@
+{
+  "Message": {
+    "prefix": "msg",
+    "body": [
+      "message ${1:Request} {",
+      "  string ${2:id} = 1;",
+      "}"
+    ],
+    "description": "Protobuf message"
+  }
+}

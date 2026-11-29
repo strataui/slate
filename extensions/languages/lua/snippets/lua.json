@@ -1,0 +1,11 @@
+{
+  "Fn": {
+    "prefix": "fn",
+    "body": [
+      "local function ${1:name}(${2:args})",
+      "  $0",
+      "end"
+    ],
+    "description": "Local Lua function"
+  }
+}

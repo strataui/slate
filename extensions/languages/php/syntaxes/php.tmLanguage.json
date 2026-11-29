@@ -1,0 +1,121 @@
+{
+  "name": "PHP",
+  "scopeName": "source.php",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "variable.other.php",
+      "match": "\\$[A-Za-z_][A-Za-z0-9_]*"
+    },
+    {
+      "name": "keyword.control.php",
+      "match": "\\b(?:if|elseif|else|switch|case|default|match|for|foreach|while|do|return|break|continue|try|catch|finally|throw)\\b"
+    },
+    {
+      "name": "keyword.other.php",
+      "match": "\\b(?:function|class|interface|trait|enum|extends|implements|namespace|use|public|private|protected|static|final|abstract|readonly|const|new|echo|print|require|include)\\b"
+    },
+    {
+      "name": "constant.language.boolean.php",
+      "match": "\\b(?:true|false|null)\\b"
+    },
+    {
+      "name": "support.type.php",
+      "match": "\\b(?:int|float|string|bool|array|object|callable|mixed|void|never)\\b"
+    },
+    {
+      "name": "entity.name.function.php",
+      "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()"
+    },
+    {
+      "name": "entity.name.type.php",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.php",
+      "match": "->|=>|::|&&|\\|\\||==|!=|<=|>=|\\+=|-=|\\*=|/=|[+\\-*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.php",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.documentation.php",
+          "match": "///.*$|//!.*$"
+        },
+        {
+          "name": "comment.block.documentation.php",
+          "begin": "/\\*\\*",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.line.double-slash.php",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.php",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.php",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.php",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.php",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.php",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.php",
+          "match": "\\b0[xX][0-9a-fA-F_]+\\b"
+        },
+        {
+          "name": "constant.numeric.binary.php",
+          "match": "\\b0[bB][01_]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.php",
+          "match": "\\b[0-9][0-9_]*\\.[0-9_]+(?:[eE][+-]?[0-9_]+)?\\b"
+        },
+        {
+          "name": "constant.numeric.integer.php",
+          "match": "\\b[0-9][0-9_]*\\b"
+        }
+      ]
+    }
+  }
+}

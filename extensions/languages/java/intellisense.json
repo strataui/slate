@@ -1,0 +1,39 @@
+{
+  "triggerCharacters": [
+    "."
+  ],
+  "completions": [
+    {
+      "label": "System.out.println",
+      "kind": "method",
+      "detail": "void println(String x)"
+    },
+    {
+      "label": "ArrayList",
+      "kind": "struct",
+      "detail": "java.util.ArrayList<E>"
+    },
+    {
+      "label": "HashMap",
+      "kind": "struct",
+      "detail": "java.util.HashMap<K, V>"
+    },
+    {
+      "label": "Optional.ofNullable",
+      "kind": "function",
+      "detail": "<T> Optional<T>"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*(?:public|private|protected)?\\s*(?:abstract\\s+|final\\s+)?(?:class|interface|enum|record)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "class",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*(?:public|private|protected)\\s+(?:static\\s+)?[\\w<>\\[\\]]+\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*\\(",
+      "kind": "method",
+      "nameGroup": 1
+    }
+  ]
+}

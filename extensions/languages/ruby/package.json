@@ -1,0 +1,55 @@
+{
+  "name": "slate-lang-ruby",
+  "displayName": "Ruby Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Ruby Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "ruby",
+        "aliases": [
+          "Ruby",
+          "rb"
+        ],
+        "extensions": [
+          ".rb",
+          ".rake",
+          ".gemspec"
+        ],
+        "filenames": [
+          "Gemfile",
+          "Rakefile"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ruby",
+        "scopeName": "source.ruby",
+        "path": "./syntaxes/ruby.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "ruby",
+        "path": "./snippets/ruby.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "ruby",
+      "command": "solargraph",
+      "args": [
+        "stdio"
+      ],
+      "rootMarkers": [
+        "Gemfile"
+      ]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "name": "slate-lang-java",
+  "displayName": "Java Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Java Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "java",
+        "aliases": [
+          "Java",
+          "java"
+        ],
+        "extensions": [
+          ".java"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "java",
+        "scopeName": "source.java",
+        "path": "./syntaxes/java.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "java",
+        "path": "./snippets/java.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "java",
+      "command": "jdtls",
+      "args": [],
+      "rootMarkers": [
+        "pom.xml",
+        "build.gradle"
+      ]
+    }
+  }
+}

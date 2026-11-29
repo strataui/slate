@@ -1,0 +1,23 @@
+{
+  "name": "Dockerfile",
+  "scopeName": "source.dockerfile",
+  "patterns": [
+    {
+      "name": "comment.line.number-sign.dockerfile",
+      "match": "#.*$"
+    },
+    {
+      "name": "keyword.control.dockerfile",
+      "match": "(?i)^\\s*(?:FROM|RUN|CMD|LABEL|EXPOSE|ENV|ADD|COPY|ENTRYPOINT|VOLUME|USER|WORKDIR|ARG|ONBUILD|STOPSIGNAL|HEALTHCHECK|SHELL)\\b"
+    },
+    {
+      "name": "string.quoted.double.dockerfile",
+      "begin": "\"",
+      "end": "\""
+    },
+    {
+      "name": "variable.other.dockerfile",
+      "match": "\\$\\{?[A-Za-z_][A-Za-z0-9_]*\\}?"
+    }
+  ]
+}

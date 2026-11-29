@@ -1,0 +1,19 @@
+{
+  "name": "slate-theme-daylight-light",
+  "displayName": "Light Modern",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "daylight-light",
+        "label": "Light Modern",
+        "uiTheme": "light",
+        "path": "./themes/daylight-light.json"
+      }
+    ]
+  }
+}

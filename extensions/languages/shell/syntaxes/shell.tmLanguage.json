@@ -1,0 +1,99 @@
+{
+  "name": "Shell Script",
+  "scopeName": "source.shell",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "variable.other.shell",
+      "match": "\\$(?:\\{[^}]+\\}|[A-Za-z_][A-Za-z0-9_]*|[0-9@#?$*!])"
+    },
+    {
+      "name": "keyword.control.shell",
+      "match": "\\b(?:if|then|else|elif|fi|for|while|until|do|done|case|esac|in|return|exit|break|continue)\\b"
+    },
+    {
+      "name": "keyword.other.shell",
+      "match": "\\b(?:function|local|export|readonly|declare|source|alias|unset|set|trap|exec)\\b"
+    },
+    {
+      "name": "constant.language.boolean.shell",
+      "match": "\\b(?:true|false)\\b"
+    },
+    {
+      "name": "support.type.shell",
+      "match": "\\b(?:echo|printf|cd|pwd|ls|grep|sed|awk|find|xargs|curl|git|cargo)\\b"
+    },
+    {
+      "name": "entity.name.function.shell",
+      "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()"
+    },
+    {
+      "name": "keyword.operator.shell",
+      "match": "==|!=|<=|>=|\\+=|-=|\\*=|/=|=>|->|[+\\-*/%=<>!&|^~:]"
+    },
+    {
+      "name": "punctuation.shell",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.shell",
+          "match": "#.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.shell",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.shell",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.shell",
+          "match": "\\b0[xX][0-9a-fA-F_]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.shell",
+          "match": "\\b[0-9][0-9_]*\\.[0-9_]+\\b"
+        },
+        {
+          "name": "constant.numeric.integer.shell",
+          "match": "\\b[0-9][0-9_]*\\b"
+        }
+      ]
+    }
+  }
+}

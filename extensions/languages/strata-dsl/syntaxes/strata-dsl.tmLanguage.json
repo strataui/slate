@@ -1,0 +1,121 @@
+{
+  "name": "Strata DSL",
+  "scopeName": "source.strata-dsl",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "meta.attribute.strata-dsl",
+      "match": "@[A-Za-z_][A-Za-z0-9_\\.]*|#!?\\[[^\\]]*\\]"
+    },
+    {
+      "name": "keyword.control.strata-dsl",
+      "match": "\\b(?:if|else|for|match|return)\\b"
+    },
+    {
+      "name": "keyword.other.strata-dsl",
+      "match": "\\b(?:component|signal|state|style|layout|view|theme|token|on|let|pub|import)\\b"
+    },
+    {
+      "name": "constant.language.boolean.strata-dsl",
+      "match": "\\b(?:true|false)\\b"
+    },
+    {
+      "name": "support.type.strata-dsl",
+      "match": "\\b(?:Div|Span|Button|Input|Canvas|Text|Color|Px|Rem|Bool|String)\\b"
+    },
+    {
+      "name": "entity.name.function.strata-dsl",
+      "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()"
+    },
+    {
+      "name": "entity.name.type.strata-dsl",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.strata-dsl",
+      "match": "->|=>|::|&&|\\|\\||==|!=|<=|>=|\\+=|-=|\\*=|/=|[+\\-*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.strata-dsl",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.documentation.strata-dsl",
+          "match": "///.*$|//!.*$"
+        },
+        {
+          "name": "comment.block.documentation.strata-dsl",
+          "begin": "/\\*\\*",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.line.double-slash.strata-dsl",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.strata-dsl",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.strata-dsl",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.strata-dsl",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.strata-dsl",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.strata-dsl",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.strata-dsl",
+          "match": "\\b0[xX][0-9a-fA-F_]+\\b"
+        },
+        {
+          "name": "constant.numeric.binary.strata-dsl",
+          "match": "\\b0[bB][01_]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.strata-dsl",
+          "match": "\\b[0-9][0-9_]*\\.[0-9_]+(?:[eE][+-]?[0-9_]+)?\\b"
+        },
+        {
+          "name": "constant.numeric.integer.strata-dsl",
+          "match": "\\b[0-9][0-9_]*\\b"
+        }
+      ]
+    }
+  }
+}

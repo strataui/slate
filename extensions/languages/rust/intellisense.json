@@ -1,0 +1,171 @@
+{
+  "triggerCharacters": [
+    ".",
+    ":"
+  ],
+  "completions": [
+    {
+      "label": "println!",
+      "kind": "function",
+      "detail": "macro std::println!",
+      "insertText": "println!(\"{}\", )",
+      "documentation": "Prints to standard output with a newline."
+    },
+    {
+      "label": "format!",
+      "kind": "function",
+      "detail": "macro std::format!",
+      "insertText": "format!(\"{}\", )",
+      "documentation": "Creates a formatted String."
+    },
+    {
+      "label": "Vec::new",
+      "kind": "function",
+      "detail": "fn() -> Vec<T>",
+      "insertText": "Vec::new()",
+      "documentation": "Constructs a new, empty `Vec<T>`."
+    },
+    {
+      "label": "HashMap::new",
+      "kind": "function",
+      "detail": "fn() -> HashMap<K, V>",
+      "insertText": "HashMap::new()",
+      "documentation": "Creates an empty `HashMap`."
+    },
+    {
+      "label": "Arc::new",
+      "kind": "function",
+      "detail": "fn(T) -> Arc<T>",
+      "insertText": "Arc::new()",
+      "documentation": "Thread-safe reference-counting pointer."
+    },
+    {
+      "label": "Option",
+      "kind": "enum",
+      "detail": "enum std::option::Option<T>",
+      "documentation": "Represents an optional value: `Some(T)` or `None`."
+    },
+    {
+      "label": "Result",
+      "kind": "enum",
+      "detail": "enum std::result::Result<T, E>",
+      "documentation": "Represents either success (`Ok(T)`) or failure (`Err(E)`)."
+    },
+    {
+      "label": "String::from",
+      "kind": "function",
+      "detail": "fn(&str) -> String",
+      "insertText": "String::from(\"\")",
+      "documentation": "Converts a string slice into an owned `String`."
+    },
+    {
+      "label": "unwrap_or_default",
+      "kind": "method",
+      "detail": "fn(self) -> T",
+      "insertText": "unwrap_or_default()",
+      "documentation": "Returns the contained value or `T::default()`."
+    },
+    {
+      "label": "iter",
+      "kind": "method",
+      "detail": "fn(&self) -> Iter<'_, T>",
+      "insertText": "iter()",
+      "documentation": "Returns an iterator over references."
+    },
+    {
+      "label": "collect",
+      "kind": "method",
+      "detail": "fn(self) -> B",
+      "insertText": "collect::<Vec<_>>()",
+      "documentation": "Transforms an iterator into a collection."
+    },
+    {
+      "label": "derive",
+      "kind": "keyword",
+      "detail": "#[derive(...)]",
+      "insertText": "#[derive(Debug, Clone)]",
+      "documentation": "Procedural derive macro attribute."
+    }
+  ],
+  "hovers": {
+    "Vec": {
+      "title": "pub struct Vec<T, A = Global>",
+      "markdown": "A contiguous growable array type with heap-allocated contents (`std::vec::Vec`)."
+    },
+    "Option": {
+      "title": "pub enum Option<T> { None, Some(T) }",
+      "markdown": "Represents an optional value in Rust without null pointers."
+    },
+    "Result": {
+      "title": "pub enum Result<T, E> { Ok(T), Err(E) }",
+      "markdown": "Error handling return type for recoverable operations."
+    },
+    "Arc": {
+      "title": "pub struct Arc<T: ?Sized>",
+      "markdown": "Atomically reference-counted smart pointer for shared ownership across threads."
+    },
+    "String": {
+      "title": "pub struct String",
+      "markdown": "UTF-8 encoded, growable heap-allocated string."
+    },
+    "println": {
+      "title": "macro_rules! println",
+      "markdown": "Writes formatted output to stdout followed by a newline."
+    }
+  },
+  "signatures": {
+    "println": {
+      "label": "println!(fmt: &str, args...)",
+      "parameters": [
+        "fmt",
+        "args..."
+      ],
+      "documentation": "Prints formatted text to stdout."
+    },
+    "format": {
+      "label": "format!(fmt: &str, args...) -> String",
+      "parameters": [
+        "fmt",
+        "args..."
+      ],
+      "documentation": "Formats into a new String."
+    }
+  },
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*(?:pub(?:\\([^)]*\\))?\\s+)?(?:async\\s+)?(?:unsafe\\s+)?fn\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "function",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*(?:pub(?:\\([^)]*\\))?\\s+)?struct\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "struct",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*(?:pub(?:\\([^)]*\\))?\\s+)?enum\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "enum",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*(?:pub(?:\\([^)]*\\))?\\s+)?trait\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "interface",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*impl(?:<[^>]*>)?\\s+(?:[A-Za-z0-9_:<>]+\\s+for\\s+)?([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "class",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*(?:pub(?:\\([^)]*\\))?\\s+)?mod\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "module",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*(?:pub(?:\\([^)]*\\))?\\s+)?(?:const|static)\\s+([A-Z_][A-Z0-9_]*)",
+      "kind": "constant",
+      "nameGroup": 1
+    }
+  ]
+}

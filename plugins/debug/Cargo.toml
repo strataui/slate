@@ -1,0 +1,14 @@
+[package]
+name = "slate-plugin-debug"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Run & Debug plugin for Slate with JSON-RPC 2.0 DAP client, breakpoints, and custom tasks"
+
+[dependencies]
+strata-editor = { workspace = true }
+slate-plugin-api = { workspace = true }
+slate-workbench = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

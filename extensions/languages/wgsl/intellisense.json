@@ -1,0 +1,36 @@
+{
+  "completions": [
+    {
+      "label": "@vertex",
+      "kind": "keyword"
+    },
+    {
+      "label": "@fragment",
+      "kind": "keyword"
+    },
+    {
+      "label": "@compute",
+      "kind": "keyword"
+    },
+    {
+      "label": "vec4<f32>",
+      "kind": "type"
+    },
+    {
+      "label": "textureSample",
+      "kind": "function"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*fn\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "function",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*struct\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "struct",
+      "nameGroup": 1
+    }
+  ]
+}

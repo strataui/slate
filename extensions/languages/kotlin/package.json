@@ -1,0 +1,50 @@
+{
+  "name": "slate-lang-kotlin",
+  "displayName": "Kotlin Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Kotlin Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "kotlin",
+        "aliases": [
+          "Kotlin",
+          "kt"
+        ],
+        "extensions": [
+          ".kt",
+          ".kts"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "kotlin",
+        "scopeName": "source.kotlin",
+        "path": "./syntaxes/kotlin.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "kotlin",
+        "path": "./snippets/kotlin.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "kotlin",
+      "command": "kotlin-language-server",
+      "args": [],
+      "rootMarkers": [
+        "build.gradle.kts",
+        "settings.gradle.kts"
+      ]
+    }
+  }
+}

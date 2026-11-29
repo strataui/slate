@@ -1,0 +1,50 @@
+{
+  "name": "slate-lang-go",
+  "displayName": "Go Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Go Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "go",
+        "aliases": [
+          "Go",
+          "golang"
+        ],
+        "extensions": [
+          ".go"
+        ],
+        "filenames": [
+          "go.mod"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "go",
+        "scopeName": "source.go",
+        "path": "./syntaxes/go.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "go",
+        "path": "./snippets/go.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "go",
+      "command": "gopls",
+      "args": [],
+      "rootMarkers": [
+        "go.mod"
+      ]
+    }
+  }
+}

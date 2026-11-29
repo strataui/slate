@@ -1,0 +1,11 @@
+{
+  "Service": {
+    "prefix": "svc",
+    "body": [
+      "services:",
+      "  ${1:app}:",
+      "    image: ${2:alpine}"
+    ],
+    "description": "Compose service"
+  }
+}

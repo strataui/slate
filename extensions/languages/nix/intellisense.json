@@ -1,0 +1,23 @@
+{
+  "completions": [
+    {
+      "label": "mkShell",
+      "kind": "function"
+    },
+    {
+      "label": "buildInputs",
+      "kind": "property"
+    },
+    {
+      "label": "inherit",
+      "kind": "keyword"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*([A-Za-z_][A-Za-z0-9_\\-]*)\\s*=",
+      "kind": "property",
+      "nameGroup": 1
+    }
+  ]
+}

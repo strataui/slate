@@ -1,0 +1,121 @@
+{
+  "name": "Zig",
+  "scopeName": "source.zig",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "meta.attribute.zig",
+      "match": "@[A-Za-z_][A-Za-z0-9_\\.]*|#!?\\[[^\\]]*\\]"
+    },
+    {
+      "name": "keyword.control.zig",
+      "match": "\\b(?:if|else|switch|for|while|return|break|continue)\\b"
+    },
+    {
+      "name": "keyword.other.zig",
+      "match": "\\b(?:const|var|fn|pub|struct|enum|union|error|comptime|inline|extern|export|test|usingnamespace|try|catch|orelse|defer|errdefer)\\b"
+    },
+    {
+      "name": "constant.language.boolean.zig",
+      "match": "\\b(?:true|false|null|undefined)\\b"
+    },
+    {
+      "name": "support.type.zig",
+      "match": "\\b(?:void|bool|u8|u16|u32|u64|usize|i8|i16|i32|i64|isize|f32|f64|anyerror|anytype|type)\\b"
+    },
+    {
+      "name": "entity.name.function.zig",
+      "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()"
+    },
+    {
+      "name": "entity.name.type.zig",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.zig",
+      "match": "->|=>|::|&&|\\|\\||==|!=|<=|>=|\\+=|-=|\\*=|/=|[+\\-*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.zig",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.documentation.zig",
+          "match": "///.*$|//!.*$"
+        },
+        {
+          "name": "comment.block.documentation.zig",
+          "begin": "/\\*\\*",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.line.double-slash.zig",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.zig",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.zig",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.zig",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.zig",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.zig",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.zig",
+          "match": "\\b0[xX][0-9a-fA-F_]+\\b"
+        },
+        {
+          "name": "constant.numeric.binary.zig",
+          "match": "\\b0[bB][01_]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.zig",
+          "match": "\\b[0-9][0-9_]*\\.[0-9_]+(?:[eE][+-]?[0-9_]+)?\\b"
+        },
+        {
+          "name": "constant.numeric.integer.zig",
+          "match": "\\b[0-9][0-9_]*\\b"
+        }
+      ]
+    }
+  }
+}

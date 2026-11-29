@@ -1,0 +1,11 @@
+{
+  "Phony": {
+    "prefix": "phony",
+    "body": [
+      ".PHONY: ${1:build}",
+      "${1:build}:",
+      "\t$0"
+    ],
+    "description": "Phony Make target"
+  }
+}

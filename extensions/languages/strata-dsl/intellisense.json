@@ -1,0 +1,23 @@
+{
+  "completions": [
+    {
+      "label": "component",
+      "kind": "keyword"
+    },
+    {
+      "label": "signal",
+      "kind": "keyword"
+    },
+    {
+      "label": "view",
+      "kind": "keyword"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*component\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "class",
+      "nameGroup": 1
+    }
+  ]
+}

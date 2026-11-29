@@ -1,0 +1,19 @@
+{
+  "name": "slate-theme-high-contrast-dark",
+  "displayName": "Dark High Contrast",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "high-contrast-dark",
+        "label": "Dark High Contrast",
+        "uiTheme": "hc-black",
+        "path": "./themes/high-contrast-dark.json"
+      }
+    ]
+  }
+}

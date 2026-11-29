@@ -1,0 +1,16 @@
+{
+  "name": "Midnight Amber",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#161310",
+    "editor.foreground": "#f3ead8",
+    "titleBar.activeBackground": "#100d0a",
+    "sideBar.background": "#13100d",
+    "activityBar.background": "#100d0a",
+    "panel.background": "#13100d",
+    "statusBar.background": "#b45309",
+    "statusBar.foreground": "#ffffff",
+    "list.activeSelectionBackground": "#78350f",
+    "focusBorder": "#f59e0b"
+  }
+}

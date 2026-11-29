@@ -1,0 +1,11 @@
+{
+  "Project": {
+    "prefix": "proj",
+    "body": [
+      "cmake_minimum_required(VERSION 3.24)",
+      "project(${1:app} LANGUAGES CXX)",
+      "add_executable(${1:app} src/main.cpp)"
+    ],
+    "description": "CMakeLists project"
+  }
+}

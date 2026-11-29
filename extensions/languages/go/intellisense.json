@@ -1,0 +1,81 @@
+{
+  "triggerCharacters": [
+    "."
+  ],
+  "completions": [
+    {
+      "label": "fmt.Println",
+      "kind": "function",
+      "detail": "func(a ...any) (int, error)",
+      "insertText": "fmt.Println()"
+    },
+    {
+      "label": "fmt.Errorf",
+      "kind": "function",
+      "detail": "func(format string, a ...any) error",
+      "insertText": "fmt.Errorf(\"\")"
+    },
+    {
+      "label": "context.Background",
+      "kind": "function",
+      "detail": "func() context.Context",
+      "insertText": "context.Background()"
+    },
+    {
+      "label": "http.ListenAndServe",
+      "kind": "function",
+      "detail": "func(addr string, handler Handler) error"
+    },
+    {
+      "label": "make",
+      "kind": "function",
+      "detail": "builtin make(t Type, size ...IntegerType) Type"
+    },
+    {
+      "label": "append",
+      "kind": "function",
+      "detail": "builtin append(slice []Type, elems ...Type) []Type"
+    },
+    {
+      "label": "len",
+      "kind": "function",
+      "detail": "builtin len(v Type) int"
+    }
+  ],
+  "hovers": {
+    "context": {
+      "title": "package context",
+      "markdown": "Carries deadlines, cancellation signals, and request-scoped values across API boundaries."
+    },
+    "error": {
+      "title": "type error interface { Error() string }",
+      "markdown": "Built-in Go interface for representing an error condition."
+    },
+    "defer": {
+      "title": "keyword defer",
+      "markdown": "Schedules a function call to execute when the surrounding function returns."
+    }
+  },
+  "outlinePatterns": [
+    {
+      "regex": "^func\\s+(?:\\([^)]+\\)\\s+)?([A-Za-z_][A-Za-z0-9_]*)\\s*\\(",
+      "kind": "function",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^type\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+struct\\b",
+      "kind": "struct",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^type\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+interface\\b",
+      "kind": "interface",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^(?:const|var)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "constant",
+      "nameGroup": 1
+    }
+  ]
+}

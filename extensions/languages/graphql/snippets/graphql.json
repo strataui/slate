@@ -1,0 +1,12 @@
+{
+  "Type": {
+    "prefix": "type",
+    "body": [
+      "type ${1:User} {",
+      "  id: ID!",
+      "  $0",
+      "}"
+    ],
+    "description": "GraphQL object type"
+  }
+}

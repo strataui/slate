@@ -1,0 +1,15 @@
+[package]
+name = "slate-grammar"
+version.workspace = true
+publish = false
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Unified VS Code-compatible TextMate (.tmLanguage.json), language-configuration.json, snippets, IntelliSense, and auto-LSP extension loader for Slate."
+
+[dependencies]
+strata-editor = { workspace = true }
+regex = { workspace = true }
+fancy-regex = "0.14"
+serde = { workspace = true }
+serde_json = { workspace = true }

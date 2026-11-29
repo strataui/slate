@@ -1,0 +1,31 @@
+{
+  "completions": [
+    {
+      "label": "SELECT",
+      "kind": "keyword"
+    },
+    {
+      "label": "CREATE TABLE",
+      "kind": "keyword"
+    },
+    {
+      "label": "INSERT INTO",
+      "kind": "keyword"
+    },
+    {
+      "label": "COUNT(*)",
+      "kind": "function"
+    },
+    {
+      "label": "COALESCE",
+      "kind": "function"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "(?i)^\\s*CREATE\\s+(?:TABLE|VIEW|INDEX)\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "struct",
+      "nameGroup": 1
+    }
+  ]
+}

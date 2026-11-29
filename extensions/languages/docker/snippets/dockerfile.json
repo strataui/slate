@@ -1,0 +1,12 @@
+{
+  "MultiStage": {
+    "prefix": "from",
+    "body": [
+      "FROM ${1:rust:1.85-slim} AS builder",
+      "WORKDIR /app",
+      "COPY . .",
+      "RUN $0"
+    ],
+    "description": "Multi-stage Docker build"
+  }
+}

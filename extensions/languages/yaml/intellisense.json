@@ -1,0 +1,23 @@
+{
+  "completions": [
+    {
+      "label": "version",
+      "kind": "property"
+    },
+    {
+      "label": "services",
+      "kind": "property"
+    },
+    {
+      "label": "jobs",
+      "kind": "property"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^([A-Za-z0-9_\\-]+)\\s*:",
+      "kind": "property",
+      "nameGroup": 1
+    }
+  ]
+}

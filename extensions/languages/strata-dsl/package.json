@@ -1,0 +1,40 @@
+{
+  "name": "slate-lang-strata-dsl",
+  "displayName": "Strata DSL Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Strata DSL Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "strata-dsl",
+        "aliases": [
+          "Strata DSL",
+          "sdsl"
+        ],
+        "extensions": [
+          ".sdsl"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "strata-dsl",
+        "scopeName": "source.strata-dsl",
+        "path": "./syntaxes/strata-dsl.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "strata-dsl",
+        "path": "./snippets/strata-dsl.json"
+      }
+    ],
+    "intellisense": "./intellisense.json"
+  }
+}

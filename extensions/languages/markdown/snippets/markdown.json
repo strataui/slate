@@ -1,0 +1,11 @@
+{
+  "CodeBlock": {
+    "prefix": "code",
+    "body": [
+      "```${1:rust}",
+      "$0",
+      "```"
+    ],
+    "description": "Fenced code block"
+  }
+}

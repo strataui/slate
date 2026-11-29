@@ -1,0 +1,52 @@
+{
+  "name": "slate-lang-nix",
+  "displayName": "Nix Expression Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Nix Expression Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "nix",
+        "aliases": [
+          "Nix",
+          "nix"
+        ],
+        "extensions": [
+          ".nix"
+        ],
+        "filenames": [
+          "flake.nix",
+          "default.nix",
+          "shell.nix"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "nix",
+        "scopeName": "source.nix",
+        "path": "./syntaxes/nix.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "nix",
+        "path": "./snippets/nix.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "nix",
+      "command": "nil",
+      "args": [],
+      "rootMarkers": [
+        "flake.nix"
+      ]
+    }
+  }
+}

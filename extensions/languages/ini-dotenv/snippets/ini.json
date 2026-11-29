@@ -1,0 +1,10 @@
+{
+  "Section": {
+    "prefix": "sec",
+    "body": [
+      "[${1:section}]",
+      "${2:key}=${3:value}"
+    ],
+    "description": "INI section"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "FlexCenter": {
+    "prefix": "flexc",
+    "body": [
+      "display: flex;",
+      "align-items: center;",
+      "justify-content: center;"
+    ],
+    "description": "Flex center layout"
+  }
+}

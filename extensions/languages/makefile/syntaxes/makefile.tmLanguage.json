@@ -1,0 +1,22 @@
+{
+  "name": "Makefile",
+  "scopeName": "source.makefile",
+  "patterns": [
+    {
+      "name": "comment.line.number-sign.makefile",
+      "match": "#.*$"
+    },
+    {
+      "name": "entity.name.function.target.makefile",
+      "match": "^[A-Za-z0-9_.\\-/]+(?=\\s*:)"
+    },
+    {
+      "name": "variable.other.makefile",
+      "match": "\\$\\([A-Za-z0-9_\\-]+\\)|\\$\\{[A-Za-z0-9_\\-]+\\}|\\$[@<^]"
+    },
+    {
+      "name": "keyword.control.makefile",
+      "match": "^\\s*(?:ifeq|ifneq|ifdef|ifndef|else|endif|include|\\.PHONY)\\b"
+    }
+  ]
+}

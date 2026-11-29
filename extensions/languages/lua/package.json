@@ -1,0 +1,49 @@
+{
+  "name": "slate-lang-lua",
+  "displayName": "Lua Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Lua Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "lua",
+        "aliases": [
+          "Lua",
+          "lua"
+        ],
+        "extensions": [
+          ".lua"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "lua",
+        "scopeName": "source.lua",
+        "path": "./syntaxes/lua.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "lua",
+        "path": "./snippets/lua.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "lua",
+      "command": "lua-language-server",
+      "args": [],
+      "rootMarkers": [
+        ".luarc.json",
+        ".git"
+      ]
+    }
+  }
+}

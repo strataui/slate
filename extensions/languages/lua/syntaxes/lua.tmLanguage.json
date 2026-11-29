@@ -1,0 +1,57 @@
+{
+  "name": "Lua",
+  "scopeName": "source.lua",
+  "patterns": [
+    {
+      "name": "comment.block.lua",
+      "begin": "--\\[\\[",
+      "end": "\\]\\]"
+    },
+    {
+      "name": "comment.line.double-dash.lua",
+      "match": "--.*$"
+    },
+    {
+      "name": "string.quoted.double.lua",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.single.lua",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "keyword.control.lua",
+      "match": "\\b(?:if|then|elseif|else|end|for|in|while|repeat|until|do|return|break|goto)\\b"
+    },
+    {
+      "name": "keyword.other.lua",
+      "match": "\\b(?:local|function|and|or|not)\\b"
+    },
+    {
+      "name": "constant.language.boolean.lua",
+      "match": "\\b(?:true|false|nil)\\b"
+    },
+    {
+      "name": "constant.numeric.lua",
+      "match": "\\b(?:0[xX][0-9a-fA-F]+|[0-9]+(?:\\.[0-9]+)?)\\b"
+    },
+    {
+      "name": "entity.name.function.lua",
+      "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()"
+    }
+  ]
+}

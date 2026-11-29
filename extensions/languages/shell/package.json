@@ -1,0 +1,58 @@
+{
+  "name": "slate-lang-shell",
+  "displayName": "Shell Script (Bash/Zsh) & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Shell Script (Bash/Zsh) & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "shellscript",
+        "aliases": [
+          "Shell Script",
+          "bash",
+          "sh",
+          "zsh"
+        ],
+        "extensions": [
+          ".sh",
+          ".bash",
+          ".zsh"
+        ],
+        "filenames": [
+          ".bashrc",
+          ".zshrc",
+          ".profile"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "shellscript",
+        "scopeName": "source.shell",
+        "path": "./syntaxes/shell.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "shellscript",
+        "path": "./snippets/shellscript.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "shellscript",
+      "command": "bash-language-server",
+      "args": [
+        "start"
+      ],
+      "rootMarkers": [
+        ".git"
+      ]
+    }
+  }
+}

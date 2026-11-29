@@ -1,0 +1,13 @@
+/target
+.cargo/config.toml
+**/*.rs.bk
+*.swp
+*.swo
+.DS_Store
+services/registry/registry-server
+services/registry/slx-cli
+services/registry/*.db
+services/registry/*.db-wal
+services/registry/*.db-shm
+services/registry/storage/
+extensions/samples/*/target/

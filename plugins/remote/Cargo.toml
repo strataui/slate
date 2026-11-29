@@ -1,0 +1,13 @@
+[package]
+name = "slate-plugin-remote"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Remote Explorer plugin for Slate with pure-Rust Docker/Podman Unix socket API, DevContainer discovery, and SSH config parsing"
+
+[dependencies]
+slate-plugin-api = { workspace = true }
+slate-workbench = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

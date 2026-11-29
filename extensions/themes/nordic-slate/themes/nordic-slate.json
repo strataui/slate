@@ -1,0 +1,16 @@
+{
+  "name": "Nordic Slate",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#2e3440",
+    "editor.foreground": "#d8dee9",
+    "titleBar.activeBackground": "#242933",
+    "sideBar.background": "#272c36",
+    "activityBar.background": "#242933",
+    "panel.background": "#272c36",
+    "statusBar.background": "#242933",
+    "statusBar.foreground": "#d8dee9",
+    "list.activeSelectionBackground": "#434c5e",
+    "focusBorder": "#88c0d0"
+  }
+}

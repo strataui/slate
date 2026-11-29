@@ -1,0 +1,51 @@
+{
+  "name": "slate-lang-ini-dotenv",
+  "displayName": "INI & Dotenv Configuration Language",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "INI & Dotenv Configuration Language — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "ini",
+        "aliases": [
+          "INI / Dotenv",
+          "ini",
+          "dotenv"
+        ],
+        "extensions": [
+          ".ini",
+          ".env",
+          ".conf",
+          ".cfg",
+          ".properties"
+        ],
+        "filenames": [
+          ".env",
+          ".env.local",
+          ".env.example",
+          ".editorconfig",
+          ".gitignore"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ini",
+        "scopeName": "source.ini",
+        "path": "./syntaxes/ini.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "ini",
+        "path": "./snippets/ini.json"
+      }
+    ],
+    "intellisense": "./intellisense.json"
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "name": "C",
+  "scopeName": "source.c",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "meta.attribute.preprocessor.cpp",
+      "match": "^\\s*#\\s*(?:include|define|ifdef|ifndef|endif|pragma|if|else|elif|undef)\\b.*$"
+    },
+    {
+      "name": "keyword.control.cpp",
+      "match": "\\b(?:if|else|switch|case|default|for|while|do|return|break|continue|goto|try|catch|throw|co_await|co_return|co_yield)\\b"
+    },
+    {
+      "name": "keyword.other.cpp",
+      "match": "\\b(?:auto|class|const|constexpr|consteval|enum|explicit|extern|friend|inline|mutable|namespace|new|delete|noexcept|operator|private|protected|public|register|sizeof|static|struct|template|this|typedef|typename|union|using|virtual|volatile|override|final|concept|requires)\\b"
+    },
+    {
+      "name": "constant.language.boolean.cpp",
+      "match": "\\b(?:true|false|nullptr|NULL)\\b"
+    },
+    {
+      "name": "support.type.cpp",
+      "match": "\\b(?:void|bool|char|short|int|long|float|double|unsigned|signed|size_t|int32_t|int64_t|uint8_t|uint32_t|uint64_t|std|string|vector|unique_ptr|shared_ptr|optional|span)\\b"
+    },
+    {
+      "name": "entity.name.function.cpp",
+      "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()"
+    },
+    {
+      "name": "entity.name.type.cpp",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.cpp",
+      "match": "->|=>|::|&&|\\|\\||==|!=|<=|>=|\\+=|-=|\\*=|/=|[+\\-*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.cpp",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.documentation.cpp",
+          "match": "///.*$|//!.*$"
+        },
+        {
+          "name": "comment.block.documentation.cpp",
+          "begin": "/\\*\\*",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.line.double-slash.cpp",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.cpp",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.cpp",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.cpp",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.cpp",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.cpp",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.cpp",
+          "match": "\\b0[xX][0-9a-fA-F_]+\\b"
+        },
+        {
+          "name": "constant.numeric.binary.cpp",
+          "match": "\\b0[bB][01_]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.cpp",
+          "match": "\\b[0-9][0-9_]*\\.[0-9_]+(?:[eE][+-]?[0-9_]+)?\\b"
+        },
+        {
+          "name": "constant.numeric.integer.cpp",
+          "match": "\\b[0-9][0-9_]*\\b"
+        }
+      ]
+    }
+  }
+}

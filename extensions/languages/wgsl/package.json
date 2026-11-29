@@ -1,0 +1,48 @@
+{
+  "name": "slate-lang-wgsl",
+  "displayName": "WGSL Shading Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "WGSL Shading Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "wgsl",
+        "aliases": [
+          "WGSL",
+          "wgsl"
+        ],
+        "extensions": [
+          ".wgsl"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "wgsl",
+        "scopeName": "source.wgsl",
+        "path": "./syntaxes/wgsl.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "wgsl",
+        "path": "./snippets/wgsl.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "wgsl",
+      "command": "wgsl_analyzer",
+      "args": [],
+      "rootMarkers": [
+        "Cargo.toml"
+      ]
+    }
+  }
+}

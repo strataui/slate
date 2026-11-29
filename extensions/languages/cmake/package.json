@@ -1,0 +1,52 @@
+{
+  "name": "slate-lang-cmake",
+  "displayName": "CMake Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "CMake Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "cmake",
+        "aliases": [
+          "CMake",
+          "cmake"
+        ],
+        "extensions": [
+          ".cmake"
+        ],
+        "filenames": [
+          "CMakeLists.txt"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "cmake",
+        "scopeName": "source.cmake",
+        "path": "./syntaxes/cmake.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "cmake",
+        "path": "./snippets/cmake.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "cmake",
+      "command": "neocmakelsp",
+      "args": [
+        "--stdio"
+      ],
+      "rootMarkers": [
+        "CMakeLists.txt"
+      ]
+    }
+  }
+}

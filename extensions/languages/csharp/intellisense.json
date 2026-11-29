@@ -1,0 +1,34 @@
+{
+  "triggerCharacters": [
+    "."
+  ],
+  "completions": [
+    {
+      "label": "Console.WriteLine",
+      "kind": "method",
+      "detail": "void WriteLine(string? value)"
+    },
+    {
+      "label": "Task.Run",
+      "kind": "function",
+      "detail": "Task Run(Action action)"
+    },
+    {
+      "label": "List<T>",
+      "kind": "struct",
+      "detail": "System.Collections.Generic.List<T>"
+    }
+  ],
+  "outlinePatterns": [
+    {
+      "regex": "^\\s*(?:public|private|internal|protected)?\\s*(?:sealed\\s+|abstract\\s+|partial\\s+)?(?:class|struct|record|interface|enum)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "kind": "class",
+      "nameGroup": 1
+    },
+    {
+      "regex": "^\\s*(?:public|private|internal|protected)\\s+(?:static\\s+|async\\s+|override\\s+|virtual\\s+)*[\\w<>\\[\\]?]+\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*\\(",
+      "kind": "method",
+      "nameGroup": 1
+    }
+  ]
+}

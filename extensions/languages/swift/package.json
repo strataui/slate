@@ -1,0 +1,50 @@
+{
+  "name": "slate-lang-swift",
+  "displayName": "Swift Language & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Swift Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "swift",
+        "aliases": [
+          "Swift",
+          "swift"
+        ],
+        "extensions": [
+          ".swift"
+        ],
+        "filenames": [
+          "Package.swift"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "swift",
+        "scopeName": "source.swift",
+        "path": "./syntaxes/swift.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "swift",
+        "path": "./snippets/swift.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "swift",
+      "command": "sourcekit-lsp",
+      "args": [],
+      "rootMarkers": [
+        "Package.swift"
+      ]
+    }
+  }
+}

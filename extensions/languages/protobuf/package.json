@@ -1,0 +1,50 @@
+{
+  "name": "slate-lang-protobuf",
+  "displayName": "Protocol Buffers (Protobuf) & IntelliSense",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Protocol Buffers (Protobuf) & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "proto",
+        "aliases": [
+          "Protocol Buffers",
+          "protobuf",
+          "proto"
+        ],
+        "extensions": [
+          ".proto"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "proto",
+        "scopeName": "source.proto",
+        "path": "./syntaxes/proto.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "proto",
+        "path": "./snippets/proto.json"
+      }
+    ],
+    "intellisense": "./intellisense.json",
+    "lsp": {
+      "language": "proto",
+      "command": "protols",
+      "args": [],
+      "rootMarkers": [
+        "buf.yaml",
+        ".git"
+      ]
+    }
+  }
+}

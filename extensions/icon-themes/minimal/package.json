@@ -1,0 +1,19 @@
+{
+  "name": "slate-icon-theme-minimal",
+  "displayName": "Minimal (Slate)",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Monochrome geometric file and folder glyphs.",
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "iconThemes": [
+      {
+        "id": "minimal",
+        "label": "Minimal (Slate)",
+        "path": "./minimal-icon-theme.json"
+      }
+    ]
+  }
+}
