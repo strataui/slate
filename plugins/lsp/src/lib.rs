@@ -18,7 +18,8 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 use strata_editor::{
-    CompletionItem, CompletionItemKind, DiagnosticSeverity, EditorDiagnostic, HoverInfo, Position,
+    CompletionItem, CompletionItemKind, DiagnosticSeverity, EditorDiagnostic, HoverInfo,
+    LspInstaller, ManagedLspServer, Position,
 };
 use slate_plugin_api::{
     Capability, PluginManifest, ProblemEntry, ProblemSeverity, StudioPlugin,
@@ -475,18 +476,99 @@ pub struct RegisteredLspServer {
     pub args: Vec<String>,
 }
 
-/// Generic LSP Manager Plugin coordinating per-language [`LspClient`] connections.
+/// Generic LSP Manager Plugin coordinating per-language [`LspClient`] connections
+/// and automated language server downloads into Slate's application data directory.
 pub struct LspPlugin {
     clients: Arc<Mutex<HashMap<String, Arc<LspClient>>>>,
     server_configs: Arc<Mutex<HashMap<String, RegisteredLspServer>>>,
+    installer: LspInstaller,
+    install_status: Arc<Mutex<HashMap<ManagedLspServer, String>>>,
 }
 
 impl LspPlugin {
+    /// Creates a new `LspPlugin` storing managed language servers in Slate's OS-standard
+    /// app-data directory (`~/.local/share/slate/lsp` on Linux, `~/Library/Application Support/slate/lsp`
+    /// on macOS, `%LOCALAPPDATA%\slate\lsp` on Windows).
     pub fn new() -> Arc<Self> {
+        Self::with_installer(LspInstaller::for_app("slate"))
+    }
+
+    /// Creates a new `LspPlugin` backed by an explicit application data directory.
+    pub fn with_app_data_dir(app_data_dir: impl Into<std::path::PathBuf>) -> Arc<Self> {
+        Self::with_installer(LspInstaller::new(app_data_dir))
+    }
+
+    /// Creates a new `LspPlugin` with a custom [`LspInstaller`].
+    pub fn with_installer(installer: LspInstaller) -> Arc<Self> {
         Arc::new(Self {
             clients: Arc::new(Mutex::new(HashMap::new())),
             server_configs: Arc::new(Mutex::new(HashMap::new())),
+            installer,
+            install_status: Arc::new(Mutex::new(HashMap::new())),
         })
+    }
+
+    /// Returns the managed [`LspInstaller`] targeting Slate's app-data directory.
+    pub fn installer(&self) -> &LspInstaller {
+        &self.installer
+    }
+
+    /// Returns the latest installation status message for `server`, if an install was triggered.
+    pub fn install_status(&self, server: ManagedLspServer) -> Option<String> {
+        self.install_status.lock().ok()?.get(&server).cloned()
+    }
+
+    /// Triggers a non-blocking background download of `server` into Slate's app-data directory
+    /// if it is not already installed.
+    pub fn install_server_async(&self, server: ManagedLspServer) -> bool {
+        if self.installer.is_installed(server) {
+            return false;
+        }
+        {
+            let Ok(mut st) = self.install_status.lock() else {
+                return false;
+            };
+            if st
+                .get(&server)
+                .is_some_and(|s| s.starts_with("Installing") || s.starts_with("Downloading"))
+            {
+                return false;
+            }
+            st.insert(
+                server,
+                format!("Downloading {}...", server.display_name()),
+            );
+        }
+        let st_prog = Arc::clone(&self.install_status);
+        let prog_cb = Arc::new(move |p: strata_editor::LspInstallProgress| {
+            if let Ok(mut st) = st_prog.lock() {
+                st.insert(p.server, p.stage);
+            }
+        });
+        let st_done = Arc::clone(&self.install_status);
+        self.installer
+            .install_async(server, Some(prog_cb), move |res| {
+                if let Ok(mut st) = st_done.lock() {
+                    match res {
+                        Ok(path) => {
+                            st.insert(server, format!("Installed ({})", path.display()));
+                        }
+                        Err(err) => {
+                            st.insert(server, format!("Failed: {err}"));
+                        }
+                    }
+                }
+            });
+        true
+    }
+
+    /// Triggers non-blocking background downloads into Slate's app-data directory for all
+    /// built-in managed language servers (`Python`, `C/C++`, `Rust`, `TypeScript`) that are not
+    /// yet installed on `$PATH` or in Slate's app-data.
+    pub fn ensure_managed_servers_async(&self) {
+        for &server in ManagedLspServer::ALL {
+            let _ = self.install_server_async(server);
+        }
     }
 
     /// Registers a language extension's `contributes.lsp` launch configuration.
@@ -511,15 +593,28 @@ impl LspPlugin {
             .unwrap_or_default()
     }
 
-    /// Lazily spawns the configured LSP server for `language_id` if its binary is available on `$PATH`.
+    /// Lazily spawns the configured LSP server for `language_id`, resolving first from Slate's
+    /// managed app-data directory (`<appdata>/slate/lsp/`) and then `$PATH`. If the server is a
+    /// managed language server and not yet installed, kicks off a non-blocking background download
+    /// into Slate's app-data directory.
     pub fn ensure_client_for(&self, language_id: &str, root_uri: &str) -> Option<Arc<LspClient>> {
         let key = language_id.to_ascii_lowercase();
         if let Some(existing) = self.client_for(&key) {
             return Some(existing);
         }
         let spec = self.server_configs.lock().ok()?.get(&key)?.clone();
+        let command = if let Some(managed) = ManagedLspServer::from_language_id(&key) {
+            if let Some(resolved) = self.installer.resolve_binary(managed) {
+                resolved.to_string_lossy().into_owned()
+            } else {
+                let _ = self.install_server_async(managed);
+                return None;
+            }
+        } else {
+            spec.command.clone()
+        };
         let arg_refs: Vec<&str> = spec.args.iter().map(String::as_str).collect();
-        let client = LspClient::spawn(&key, &spec.command, &arg_refs, root_uri).ok()?;
+        let client = LspClient::spawn(&key, &command, &arg_refs, root_uri).ok()?;
         self.attach_client(Arc::clone(&client));
         Some(client)
     }

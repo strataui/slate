@@ -7,7 +7,7 @@ publish = false
 description = "Generic JSON-RPC 2.0 Content-Length LSP client plugin for Slate."
 
 [dependencies]
-strata-editor = { workspace = true }
+strata-editor = { workspace = true, features = ["builtin-lsp"] }
 slate-plugin-api.workspace = true
 slate-workbench.workspace = true
 serde.workspace = true

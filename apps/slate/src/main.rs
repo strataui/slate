@@ -250,11 +250,13 @@ fn main() -> Result<(), String> {
     let outline = OutlineAndDepsPlugin::new();
     state.register_plugin(outline.clone());
 
-    // 6. Register Language Server Protocol (LSP) client plugin populated from extension `contributes.lsp`.
+    // 6. Register Language Server Protocol (LSP) client plugin populated from extension `contributes.lsp`,
+    //    and auto-download missing managed servers into Slate's app-data directory in the background.
     let lsp = LspPlugin::new();
     for spec in BuiltinLanguagesPlugin::catalog_lsp_specs() {
         lsp.register_server_config(&spec.language_id, &spec.program, spec.args);
     }
+    lsp.ensure_managed_servers_async();
     state.register_plugin(lsp);
 
     // 7. Register Run & Debug plugin (DAP + breakpoints + tasks + Debug Console REPL).
