@@ -3,7 +3,7 @@
   "displayName": "TypeScript & JavaScript IntelliSense",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "TypeScript & JavaScript IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "TypeScript & JavaScript IntelliSense \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],
@@ -64,29 +64,6 @@
         "path": "./snippets/javascript.json"
       }
     ],
-    "intellisense": "./intellisense.json",
-    "lsp": {
-      "language": "typescript",
-      "command": "typescript-language-server",
-      "args": [
-        "--stdio"
-      ],
-      "rootMarkers": [
-        "tsconfig.json",
-        "package.json"
-      ]
-    },
-    "lspServers": [
-      {
-        "language": "javascript",
-        "command": "typescript-language-server",
-        "args": [
-          "--stdio"
-        ],
-        "rootMarkers": [
-          "package.json"
-        ]
-      }
-    ]
+    "intellisense": "./intellisense.json"
   }
 }

@@ -193,7 +193,7 @@ impl WorkspaceFs for LocalFs {
             });
         }
 
-        // VS Code sorting: directories first, then alphabetical case-insensitive.
+        // sorting: directories first, then alphabetical case-insensitive.
         entries.sort_by(|a, b| {
             let a_dir = a.kind == FsEntryKind::Directory;
             let b_dir = b.kind == FsEntryKind::Directory;

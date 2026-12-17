@@ -382,3 +382,193 @@ fn test_slx_rejects_zip_slip_traversal() {
     let err = SlxPackage::from_bytes(&cursor.into_inner()).unwrap_err();
     assert!(err.contains("traversal") || err.contains("Unsafe"));
 }
+
+#[test]
+fn test_lsp_extension_lifecycle_hooks_and_restore_from_disk() {
+    use std::sync::{Arc, Mutex};
+
+    let dir = std::env::temp_dir().join(format!("slate-host-lsp-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let host = PluginHost::new(&dir);
+    let events: Arc<Mutex<Vec<(String, bool)>>> = Arc::new(Mutex::new(Vec::new()));
+    let ev = Arc::clone(&events);
+    host.on_lifecycle(Arc::new(move |rec, installed| {
+        for lsp in &rec.manifest.contributes.lsp {
+            ev.lock().unwrap().push((lsp.language.clone(), installed));
+        }
+    }));
+
+    let mut manifest = PluginManifest::builtin("slate.lsp-lua", "Lua Language Server", "Lua LSP");
+    manifest.publisher = "slate".into();
+    manifest.runtime = RuntimeKind::Declarative;
+    manifest.contributes.lsp = vec![slate_plugin_api::ContributedLsp {
+        language: "lua".into(),
+        command: "lua-language-server".into(),
+        args: vec![],
+        root_markers: vec![],
+        install_method: None,
+    }];
+    let slx = build_slx_bytes(&manifest, BTreeMap::new(), None).unwrap();
+
+    let mut wb = WorkbenchState::new(std::env::temp_dir());
+    host.install_slx_bytes(&slx, None, None, &mut wb).unwrap();
+    assert_eq!(*events.lock().unwrap(), vec![("lua".to_string(), true)]);
+
+    // A fresh host (new session) restores the installed extension and re-fires the hook.
+    let host2 = PluginHost::new(&dir);
+    let ev2 = Arc::clone(&events);
+    host2.on_lifecycle(Arc::new(move |rec, installed| {
+        for lsp in &rec.manifest.contributes.lsp {
+            ev2.lock().unwrap().push((format!("restored:{}", lsp.language), installed));
+        }
+    }));
+    assert_eq!(host2.load_installed_from_disk(&mut wb), 1);
+    assert!(host2.is_installed("slate.lsp-lua"));
+    assert!(events.lock().unwrap().contains(&("restored:lua".to_string(), true)));
+
+    assert!(host2.uninstall("slate.lsp-lua", &mut wb));
+    assert!(events.lock().unwrap().contains(&("restored:lua".to_string(), false)));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+fn lua_manifest(id: &str, caps: Vec<Capability>) -> PluginManifest {
+    let mut m = PluginManifest::builtin(id, "Lua Demo", "Lua test extension");
+    m.publisher = "demo".into();
+    m.runtime = RuntimeKind::Lua;
+    m.entry = Some("main.lua".into());
+    m.capabilities = caps;
+    m.contributes.views = vec![slate_plugin_api::ContributedView {
+        id: "demo.view".into(),
+        container_id: "explorer".into(),
+        title: "DEMO".into(),
+        order: 50,
+        when: None,
+        default_collapsed: false,
+    }];
+    m.contributes.commands = vec![ContributedCommand {
+        id: "demo.hello".into(),
+        title: "Demo Hello".into(),
+        category: None,
+        icon: None,
+        when: None,
+    }];
+    m
+}
+
+fn lua_slx(manifest: &PluginManifest, script: &str) -> Vec<u8> {
+    let mut files = BTreeMap::new();
+    files.insert("main.lua".to_string(), script.as_bytes().to_vec());
+    build_slx_bytes(manifest, files, None).unwrap()
+}
+
+#[test]
+fn test_lua_extension_zip_installs_renders_runs_command_and_uninstalls() {
+    let dir = std::env::temp_dir().join(format!("slate-lua-ext-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let host = PluginHost::new(&dir);
+    let manifest = lua_manifest("demo.lua-ext", vec![Capability::FsReadWorkspace, Capability::ProcessSpawn]);
+    let script = r#"
+        local calls = 0
+        function render_view(id)
+          calls = calls + 1
+          local echo = slate.process.run("echo", {"hello"})
+          return { type = "column", gap = 2, children = {
+            { type = "text", text = "calls=" .. calls },
+            { type = "tree-item", id = "x", label = "echo:" .. echo.stdout:gsub("%s+$", "") },
+          } }
+        end
+        function on_command(cmd, args)
+          return { greeting = "hi " .. (args.name or "?"), cmd = cmd }
+        end
+    "#;
+    let slx = lua_slx(&manifest, script);
+
+    let mut wb = WorkbenchState::new(std::env::temp_dir());
+    host.install_slx_bytes(&slx, None, None, &mut wb).unwrap();
+
+    let view = wb.render_plugin_view("demo.view").expect("lua view");
+    let json = serde_json::to_value(&view).unwrap();
+    assert_eq!(json["type"], "column");
+    assert_eq!(json["children"][0]["text"], "calls=1");
+    assert_eq!(json["children"][1]["label"], "echo:hello");
+
+    // Cached until a command runs: the script is not re-run (and no subprocess re-spawned) per frame.
+    let again = serde_json::to_value(wb.render_plugin_view("demo.view").unwrap()).unwrap();
+    assert_eq!(again["children"][0]["text"], "calls=1");
+
+    let res = wb.execute_command("demo.hello", json!({"name": "slate"})).unwrap();
+    assert_eq!(res["greeting"], "hi slate");
+    let after = serde_json::to_value(wb.render_plugin_view("demo.view").unwrap()).unwrap();
+    assert_eq!(after["children"][0]["text"], "calls=2", "command invalidates the view cache");
+
+    assert!(host.uninstall("demo.lua-ext", &mut wb));
+    assert!(wb.render_plugin_view("demo.view").is_none());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn test_lua_sandbox_blocks_os_io_and_aborts_infinite_loops() {
+    let wb = WorkbenchState::new(std::env::temp_dir());
+    let m = lua_manifest("demo.sandbox", vec![]);
+
+    let escape = slate_plugin_host::LuaPluginInstance::new(
+        m.clone(),
+        r#"function render_view(id) os.execute("touch /tmp/slate-escape"); return nil end"#,
+        std::sync::Arc::clone(&wb.workspace_fs),
+    )
+    .unwrap();
+    let txt = serde_json::to_value(slate_plugin_api::StudioPlugin::render_view(&escape, "demo.view").unwrap()).unwrap();
+    assert!(txt["text"].as_str().unwrap().contains("os"), "os must be unavailable: {txt}");
+
+    let io = slate_plugin_host::LuaPluginInstance::new(
+        m.clone(),
+        r#"function render_view(id) io.open("/etc/passwd"); return nil end"#,
+        std::sync::Arc::clone(&wb.workspace_fs),
+    )
+    .unwrap();
+    assert!(slate_plugin_api::StudioPlugin::render_view(&io, "v").unwrap_or_else(|| panic!("err node")).clone() != slate_plugin_api::PluginViewNode::Divider);
+
+    let spin = slate_plugin_host::LuaPluginInstance::new(
+        m.clone(),
+        r#"function render_view(id) while true do end end"#,
+        std::sync::Arc::clone(&wb.workspace_fs),
+    )
+    .unwrap();
+    let t = serde_json::to_value(slate_plugin_api::StudioPlugin::render_view(&spin, "v").unwrap()).unwrap();
+    assert!(t["text"].as_str().unwrap().contains("instruction budget"), "{t}");
+
+    // Capability gating: no process-spawn declared.
+    let denied = slate_plugin_host::LuaPluginInstance::new(
+        m,
+        r#"function render_view(id) slate.process.run("echo", {"x"}); return nil end"#,
+        std::sync::Arc::clone(&wb.workspace_fs),
+    )
+    .unwrap();
+    let d = serde_json::to_value(slate_plugin_api::StudioPlugin::render_view(&denied, "v").unwrap()).unwrap();
+    assert!(d["text"].as_str().unwrap().contains("process-spawn"), "{d}");
+}
+
+#[test]
+fn test_native_code_extensions_are_rejected_with_a_warning() {
+    let dir = std::env::temp_dir().join(format!("slate-native-ext-{}", std::process::id()));
+    let host = PluginHost::new(&dir);
+    let manifest = lua_manifest("demo.native", vec![]);
+    let mut files = BTreeMap::new();
+    files.insert("main.lua".to_string(), b"function render_view() return nil end".to_vec());
+    files.insert("native/payload.so".to_string(), vec![0x7f, b'E', b'L', b'F']);
+    let slx = build_slx_bytes(&manifest, files, None).unwrap();
+
+    let mut wb = WorkbenchState::new(std::env::temp_dir());
+    let err = host.install_slx_bytes(&slx, None, None, &mut wb).unwrap_err();
+    assert!(err.contains("native code"), "{err}");
+    assert!(!host.is_installed("demo.native"));
+    assert!(wb
+        .notifications
+        .iter()
+        .any(|n| n.level == slate_plugin_api::NotificationLevel::Warning));
+
+    assert!(slate_plugin_api::native_injection_warning(Some("rust"), []).is_some());
+    assert!(slate_plugin_api::native_injection_warning(Some("native"), []).is_some());
+    assert!(slate_plugin_api::native_injection_warning(Some("lua"), ["main.lua", "README.md"]).is_none());
+    assert!(slate_plugin_api::native_injection_warning(None, ["lib/x.DLL"]).is_some());
+}

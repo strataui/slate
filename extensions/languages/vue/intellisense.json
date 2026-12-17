@@ -1,0 +1,53 @@
+{
+  "completions": [
+    {
+      "label": "v-if",
+      "kind": "keyword"
+    },
+    {
+      "label": "v-else",
+      "kind": "keyword"
+    },
+    {
+      "label": "v-else-if",
+      "kind": "keyword"
+    },
+    {
+      "label": "v-for",
+      "kind": "keyword"
+    },
+    {
+      "label": "v-show",
+      "kind": "keyword"
+    },
+    {
+      "label": "v-model",
+      "kind": "keyword"
+    },
+    {
+      "label": "v-bind",
+      "kind": "keyword"
+    },
+    {
+      "label": "v-on",
+      "kind": "keyword"
+    },
+    {
+      "label": "v-slot",
+      "kind": "keyword"
+    },
+    {
+      "label": "template",
+      "kind": "keyword"
+    },
+    {
+      "label": "script",
+      "kind": "keyword"
+    },
+    {
+      "label": "style",
+      "kind": "keyword"
+    }
+  ],
+  "outlinePatterns": []
+}

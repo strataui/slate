@@ -3,7 +3,7 @@
   "displayName": "YAML Language & IntelliSense",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "YAML Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "YAML Language & IntelliSense \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],
@@ -36,16 +36,6 @@
         "path": "./snippets/yaml.json"
       }
     ],
-    "intellisense": "./intellisense.json",
-    "lsp": {
-      "language": "yaml",
-      "command": "yaml-language-server",
-      "args": [
-        "--stdio"
-      ],
-      "rootMarkers": [
-        ".git"
-      ]
-    }
+    "intellisense": "./intellisense.json"
   }
 }

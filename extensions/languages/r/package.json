@@ -1,0 +1,36 @@
+{
+  "name": "slate-lang-r",
+  "displayName": "R Language",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "R syntax highlighting and built-in syntax validation.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "r",
+        "aliases": [
+          "R",
+          "r"
+        ],
+        "extensions": [
+          ".r",
+          ".R",
+          ".rmd"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "r",
+        "scopeName": "source.r",
+        "path": "./syntaxes/r.tmLanguage.json"
+      }
+    ],
+    "intellisense": "./intellisense.json"
+  }
+}

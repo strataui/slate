@@ -3,7 +3,7 @@
   "displayName": "Lua Language & IntelliSense",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "Lua Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "Lua Language & IntelliSense \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],
@@ -35,15 +35,6 @@
         "path": "./snippets/lua.json"
       }
     ],
-    "intellisense": "./intellisense.json",
-    "lsp": {
-      "language": "lua",
-      "command": "lua-language-server",
-      "args": [],
-      "rootMarkers": [
-        ".luarc.json",
-        ".git"
-      ]
-    }
+    "intellisense": "./intellisense.json"
   }
 }

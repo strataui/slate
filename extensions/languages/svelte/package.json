@@ -1,0 +1,34 @@
+{
+  "name": "slate-lang-svelte",
+  "displayName": "Svelte Language",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Svelte syntax highlighting and built-in syntax validation.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "svelte",
+        "aliases": [
+          "Svelte",
+          "svelte"
+        ],
+        "extensions": [
+          ".svelte"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "svelte",
+        "scopeName": "source.svelte",
+        "path": "./syntaxes/svelte.tmLanguage.json"
+      }
+    ],
+    "intellisense": "./intellisense.json"
+  }
+}

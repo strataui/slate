@@ -3,7 +3,7 @@
   "displayName": "TOML Language & IntelliSense",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "TOML Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "TOML Language & IntelliSense \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],
@@ -39,17 +39,6 @@
         "path": "./snippets/toml.json"
       }
     ],
-    "intellisense": "./intellisense.json",
-    "lsp": {
-      "language": "toml",
-      "command": "taplo",
-      "args": [
-        "lsp",
-        "stdio"
-      ],
-      "rootMarkers": [
-        "Cargo.toml"
-      ]
-    }
+    "intellisense": "./intellisense.json"
   }
 }

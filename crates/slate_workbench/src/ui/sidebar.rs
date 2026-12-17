@@ -9,6 +9,16 @@ use slate_plugin_api::PluginViewNode;
 use crate::state::{WorkbenchHandle, WorkbenchState};
 use crate::themes::WorkbenchTheme;
 
+fn count_extension_cards(node: &PluginViewNode) -> usize {
+    match node {
+        PluginViewNode::ExtensionCard { .. } => 1,
+        PluginViewNode::Column { children, .. } | PluginViewNode::Row { children, .. } => {
+            children.iter().map(count_extension_cards).sum()
+        }
+        _ => 0,
+    }
+}
+
 pub fn render_primary_sidebar(
     handle: &WorkbenchHandle,
     wb: &WorkbenchState,
@@ -28,7 +38,53 @@ pub fn render_primary_sidebar(
         .map(|c| c.title.to_ascii_uppercase())
         .unwrap_or_else(|| wb.active_activity_id.to_ascii_uppercase());
 
+    let is_extensions = wb.active_activity_id == "extensions";
+    let ext_search_results = if is_extensions {
+        wb.render_plugin_view("extensions.search_results")
+    } else {
+        None
+    };
+    let ext_header = if is_extensions {
+        wb.render_plugin_view("extensions.header")
+    } else {
+        None
+    };
+    let container_title = if is_extensions && ext_search_results.is_some() {
+        "EXTENSIONS: MARKETPLACE".to_string()
+    } else {
+        container_title
+    };
+
     // Header bar (`EXPLORER`, `SOURCE CONTROL`, etc.)
+    let mut header_kids = vec![NodeBlueprint::text(container_title)];
+    if is_extensions {
+        let mut acts = Vec::new();
+        for (icon, cmd, tip) in [
+            (Codicon::Refresh, "marketplace.refresh", "Refresh"),
+            (Codicon::Ellipsis, "marketplace.toggleFilters", "Views and More Actions..."),
+        ] {
+            let h_act = handle.clone();
+            acts.push(NodeBlueprint::element(
+                Tag::Button,
+                vec!["w-[22px] h-[22px] rounded flex items-center justify-center border-0 bg-transparent cursor-pointer hover:bg-[#3c3c3c] shrink-0".to_string()],
+                vec![
+                    Attribute::property("title", tip),
+                    Attribute::property("data-tree-action", cmd),
+                    Attribute::event_listener(EventType::Click, move |e: Event| {
+                        e.stop_propagation();
+                        h_act.exec(cmd, serde_json::Value::Null);
+                    }),
+                ],
+                vec![render_codicon(icon, 14.0, Some(fg))],
+            ));
+        }
+        header_kids.push(NodeBlueprint::element(
+            Tag::Div,
+            vec!["flex items-center shrink-0".to_string()],
+            Vec::new(),
+            acts,
+        ));
+    }
     let header = NodeBlueprint::element(
         Tag::Div,
         vec![
@@ -39,7 +95,7 @@ pub fn render_primary_sidebar(
             Attribute::property("data-sidebar-header", wb.active_activity_id.clone()),
             Attribute::property("style", format!("color: {fg};")),
         ],
-        vec![NodeBlueprint::text(container_title)],
+        header_kids,
     );
 
     // Collapsible accordion views registered to this container
@@ -56,13 +112,100 @@ pub fn render_primary_sidebar(
         .collect();
 
     let mut sections = Vec::new();
+    if let (true, Some(results_tree)) = (is_extensions, ext_search_results.as_ref()) {
+        sections.push(NodeBlueprint::element(
+            Tag::Div,
+            vec!["flex-1 h-0 min-h-0 overflow-y-auto".to_string()],
+            vec![Attribute::property(
+                "data-sidebar-view-body",
+                "extensions.search_results",
+            )],
+            vec![render_plugin_view_node(handle, wb, theme, results_tree)],
+        ));
+    }
+    let matching_views: Vec<_> = if is_extensions && ext_search_results.is_some() {
+        Vec::new()
+    } else {
+        matching_views
+    };
     for (idx, view_desc) in matching_views.iter().enumerate() {
         let is_collapsed = wb.collapsed_views.contains(&view_desc.id);
+        let rendered_tree = if is_extensions && !is_collapsed {
+            wb.render_plugin_view(&view_desc.id)
+        } else {
+            None
+        };
+        let card_count = if is_extensions {
+            if is_collapsed {
+                wb.render_plugin_view(&view_desc.id).as_ref().map(count_extension_cards).unwrap_or(0)
+            } else {
+                rendered_tree.as_ref().map(count_extension_cards).unwrap_or(0)
+            }
+        } else {
+            0
+        };
         let view_id = view_desc.id.clone();
         let h_toggle = handle.clone();
 
+        // Per-section action icons (Explorer: new file/folder, refresh, collapse all).
+        let mut header_kids = vec![
+            render_codicon(
+                if is_collapsed { Codicon::ChevronRight } else { Codicon::ChevronDown },
+                14.0,
+                Some(fg),
+            ),
+            NodeBlueprint::element(
+                Tag::Span,
+                vec!["truncate uppercase".to_string()],
+                Vec::new(),
+                vec![NodeBlueprint::text(view_desc.title.clone())],
+            ),
+        ];
+        if view_desc.id == "explorer.files" && !is_collapsed {
+            let mut acts = Vec::new();
+            for (icon, cmd, tip) in [
+                (Codicon::NewFile, "explorer.startNewFile", "New File..."),
+                (Codicon::NewFolder, "explorer.startNewFolder", "New Folder..."),
+                (Codicon::Refresh, "explorer.refresh", "Refresh Explorer"),
+                (Codicon::CollapseAll, "explorer.collapseAll", "Collapse Folders in Explorer"),
+            ] {
+                let h_act = handle.clone();
+                acts.push(NodeBlueprint::element(
+                    Tag::Button,
+                    vec!["w-[22px] h-[22px] rounded flex items-center justify-center border-0 bg-transparent cursor-pointer hover:bg-[#3c3c3c] shrink-0".to_string()],
+                    vec![
+                        Attribute::property("title", tip),
+                        Attribute::property("data-tree-action", cmd),
+                        Attribute::event_listener(EventType::Click, move |e: Event| {
+                            e.stop_propagation();
+                            h_act.exec(cmd, serde_json::Value::Null);
+                        }),
+                    ],
+                    vec![render_codicon(icon, 14.0, Some(fg))],
+                ));
+            }
+            header_kids.push(NodeBlueprint::element(
+                Tag::Div,
+                vec!["ml-auto flex items-center shrink-0".to_string()],
+                Vec::new(),
+                acts,
+            ));
+        }
+
+        if is_extensions {
+            header_kids.push(NodeBlueprint::element(
+                Tag::Span,
+                vec!["ml-auto min-w-[18px] h-[18px] px-1.5 rounded-full text-[10px] font-semibold flex items-center justify-center shrink-0".to_string()],
+                vec![
+                    Attribute::property("data-section-badge", card_count.to_string()),
+                    Attribute::property("style", "background-color: #0078d4; color: #ffffff;"),
+                ],
+                vec![NodeBlueprint::text(card_count.to_string())],
+            ));
+        }
+
         let section_header = NodeBlueprint::element(
-            Tag::Button,
+            Tag::Div,
             vec![
                 "w-full h-[22px] px-2 flex items-center gap-1 text-[11px] font-bold tracking-wide border-t border-b-0 border-l-0 border-r-0 cursor-pointer select-none shrink-0 text-left"
                     .to_string(),
@@ -86,30 +229,18 @@ pub fn render_primary_sidebar(
                     });
                 }),
             ],
-            vec![
-                render_codicon(
-                    if is_collapsed {
-                        Codicon::ChevronRight
-                    } else {
-                        Codicon::ChevronDown
-                    },
-                    14.0,
-                    Some(fg),
-                ),
-                NodeBlueprint::element(
-                    Tag::Span,
-                    vec!["truncate uppercase".to_string()],
-                    Vec::new(),
-                    vec![NodeBlueprint::text(view_desc.title.clone())],
-                ),
-            ],
+            header_kids,
         );
 
-        let is_primary_flex = idx == 0 && !is_collapsed;
+        let is_primary_flex = if is_extensions {
+            !is_collapsed && !(view_desc.id == "extensions.installed" && card_count == 0)
+        } else {
+            idx == 0 && !is_collapsed
+        };
         let mut section_kids = vec![section_header];
 
         if !is_collapsed {
-            let body_node = match wb.render_plugin_view(&view_desc.id) {
+            let body_node = match rendered_tree.or_else(|| wb.render_plugin_view(&view_desc.id)) {
                 Some(tree) => render_plugin_view_node(handle, wb, theme, &tree),
                 None => NodeBlueprint::element(
                     Tag::Div,
@@ -153,6 +284,16 @@ pub fn render_primary_sidebar(
         ));
     }
 
+    let ext_header_node = match ext_header {
+        Some(tree) => NodeBlueprint::element(
+            Tag::Div,
+            vec!["px-3 pb-2 shrink-0".to_string()],
+            vec![Attribute::property("data-extensions-search-bar", "true")],
+            vec![render_plugin_view_node(handle, wb, theme, &tree)],
+        ),
+        None => NodeBlueprint::element(Tag::Div, vec!["hidden".to_string()], Vec::new(), Vec::new()),
+    };
+
     NodeBlueprint::element(
         Tag::Aside,
         vec!["h-full flex flex-col border-r overflow-hidden shrink-0".to_string()],
@@ -168,6 +309,7 @@ pub fn render_primary_sidebar(
         ],
         vec![
             header,
+            ext_header_node,
             NodeBlueprint::element(
                 Tag::Div,
                 vec!["flex-1 h-0 min-h-0 flex flex-col overflow-hidden".to_string()],
@@ -364,8 +506,11 @@ pub fn render_plugin_view_node(
             }
 
             if let Some(fpath) = file_icon_path {
-                let spec = wb.icon_theme.resolve(fpath, *is_dir, *expanded);
-                kids.push(render_file_icon(&spec, 15.0));
+                // Folders show only their chevron; file-type icons are for files.
+                if !*is_dir {
+                    let spec = wb.icon_theme.resolve(fpath, *is_dir, *expanded);
+                    kids.push(render_file_icon(&spec, 15.0));
+                }
             } else if let Some(icon_name) = codicon {
                 let ic = Codicon::from_name(icon_name).unwrap_or(Codicon::File);
                 kids.push(render_codicon(
@@ -535,6 +680,9 @@ pub fn render_plugin_view_node(
             }
             let cls = if icon_only {
                 "w-[22px] h-[22px] rounded flex items-center justify-center border-0 cursor-pointer hover:bg-[#3c3c3c] shrink-0"
+            } else if *primary && !label.is_empty() {
+                // Primary labelled actions (Commit, Run and Debug) span the full sidebar width.
+                "w-full px-2 py-0.5 h-[26px] rounded text-[12px] font-medium flex items-center justify-center gap-1 border-0 cursor-pointer whitespace-nowrap"
             } else {
                 "px-2 py-0.5 h-[24px] rounded text-[11px] font-medium flex items-center justify-center gap-1 border-0 cursor-pointer whitespace-nowrap shrink-0"
             };
@@ -583,6 +731,282 @@ pub fn render_plugin_view_node(
                 vec!["w-full h-[26px] px-2 rounded border text-[12px] outline-none".to_string()],
                 attrs,
                 Vec::new(),
+            )
+        }
+        PluginViewNode::SearchInput {
+            id,
+            placeholder,
+            value,
+            filter_active,
+            change_command,
+            submit_command,
+            clear_command,
+            filter_command,
+        } => {
+            let focus_border = theme.color("focusBorder", "#0078d4");
+            let mut attrs = vec![
+                Attribute::property("id", id.clone()),
+                Attribute::property("type", "text"),
+                Attribute::property("placeholder", placeholder.clone()),
+                Attribute::property("value", value.clone()),
+                Attribute::property("data-plugin-input", id.clone()),
+                Attribute::property("style", format!("color: {input_fg};")),
+            ];
+            if let Some(chg_cmd) = change_command {
+                let h_in = handle.clone();
+                let cmd = chg_cmd.clone();
+                attrs.push(Attribute::value_listener(EventType::Input, move |val: String| {
+                    h_in.exec(&cmd, json!(val));
+                }));
+            }
+            if let Some(sub_cmd) = submit_command {
+                let h_sub = handle.clone();
+                let cmd = sub_cmd.clone();
+                attrs.push(Attribute::event_listener(EventType::KeyDown, move |e: Event| {
+                    if e.key == "Enter" {
+                        e.prevent_default();
+                        e.stop_propagation();
+                        h_sub.exec(&cmd, json!(true));
+                    }
+                }));
+            }
+            let input = NodeBlueprint::element(
+                Tag::Input,
+                vec!["flex-1 min-w-0 h-full px-2 bg-transparent border-0 text-[12px] outline-none".to_string()],
+                attrs,
+                Vec::new(),
+            );
+            let mut btns = Vec::new();
+            if let Some(cmd) = clear_command {
+                let h = handle.clone();
+                let cmd = cmd.clone();
+                let dim = value.is_empty() && !*filter_active;
+                btns.push(NodeBlueprint::element(
+                    Tag::Button,
+                    vec!["w-[20px] h-[20px] rounded-[2px] flex items-center justify-center border-0 bg-transparent cursor-pointer hover:bg-[#3c3c3c] shrink-0".to_string()],
+                    vec![
+                        Attribute::property("title", "Clear Extensions Search Results"),
+                        Attribute::property("style", if dim { "opacity: 0.45;" } else { "opacity: 1;" }),
+                        Attribute::event_listener(EventType::Click, move |e: Event| {
+                            e.stop_propagation();
+                            h.exec(&cmd, json!(null));
+                        }),
+                    ],
+                    vec![render_codicon(Codicon::ClearAll, 14.0, Some(fg))],
+                ));
+            }
+            if let Some(cmd) = filter_command {
+                let h = handle.clone();
+                let cmd = cmd.clone();
+                let style = if *filter_active {
+                    "background-color: #04395e; color: #3794ff;"
+                } else {
+                    "background-color: transparent;"
+                };
+                btns.push(NodeBlueprint::element(
+                    Tag::Button,
+                    vec!["w-[20px] h-[20px] rounded-[2px] flex items-center justify-center border-0 cursor-pointer hover:bg-[#3c3c3c] shrink-0".to_string()],
+                    vec![
+                        Attribute::property("title", "Filter Extensions"),
+                        Attribute::property("style", style),
+                        Attribute::event_listener(EventType::Click, move |e: Event| {
+                            e.stop_propagation();
+                            h.exec(&cmd, json!(null));
+                        }),
+                    ],
+                    vec![render_codicon(
+                        Codicon::Filter,
+                        14.0,
+                        Some(if *filter_active { "#3794ff" } else { fg }),
+                    )],
+                ));
+            }
+            NodeBlueprint::element(
+                Tag::Div,
+                vec!["w-full h-[26px] rounded-[2px] flex items-center border".to_string()],
+                vec![Attribute::property(
+                    "style",
+                    format!("background-color: {input_bg}; border-color: {focus_border};"),
+                )],
+                vec![
+                    input,
+                    NodeBlueprint::element(
+                        Tag::Div,
+                        vec!["flex items-center gap-0.5 pr-1 shrink-0".to_string()],
+                        Vec::new(),
+                        btns,
+                    ),
+                ],
+            )
+        }
+        PluginViewNode::ExtensionCard {
+            id,
+            name,
+            description,
+            publisher,
+            verified,
+            meta,
+            downloads,
+            icon_monogram,
+            icon_codicon,
+            icon_bg,
+            installed,
+            click_command,
+            click_args,
+            action_command,
+            action_args,
+            action_tooltip,
+        } => {
+            let bg = icon_bg.as_deref().unwrap_or("#16a34a");
+            let icon_inner = if let Some(m) = icon_monogram {
+                NodeBlueprint::element(
+                    Tag::Span,
+                    vec!["text-[13px] font-bold tracking-tight".to_string()],
+                    Vec::new(),
+                    vec![NodeBlueprint::text(m.clone())],
+                )
+            } else {
+                let ic = icon_codicon
+                    .as_deref()
+                    .and_then(Codicon::from_name)
+                    .unwrap_or(Codicon::Extensions);
+                render_codicon(ic, 22.0, Some("#ffffff"))
+            };
+            let icon_box = NodeBlueprint::element(
+                Tag::Div,
+                vec!["w-[42px] h-[42px] rounded-[4px] flex items-center justify-center shrink-0 mt-0.5".to_string()],
+                vec![Attribute::property(
+                    "style",
+                    format!("background-color: {bg}; color: #ffffff;"),
+                )],
+                vec![icon_inner],
+            );
+
+            let mut meta_kids = Vec::new();
+            if let Some(dl) = downloads {
+                meta_kids.push(render_codicon(Codicon::CloudDownload, 11.0, Some(muted)));
+                meta_kids.push(NodeBlueprint::text(dl.clone()));
+            } else if let Some(m) = meta {
+                meta_kids.push(NodeBlueprint::text(m.clone()));
+            }
+            let row1 = NodeBlueprint::element(
+                Tag::Div,
+                vec!["flex items-center justify-between gap-1.5".to_string()],
+                Vec::new(),
+                vec![
+                    NodeBlueprint::element(
+                        Tag::Span,
+                        vec!["text-[13px] font-semibold truncate".to_string()],
+                        vec![Attribute::property("style", "color: #ffffff;")],
+                        vec![NodeBlueprint::text(name.clone())],
+                    ),
+                    NodeBlueprint::element(
+                        Tag::Span,
+                        vec!["flex items-center gap-1 shrink-0 text-[11px]".to_string()],
+                        vec![Attribute::property("style", format!("color: {muted};"))],
+                        meta_kids,
+                    ),
+                ],
+            );
+            let row2 = NodeBlueprint::element(
+                Tag::Div,
+                vec!["text-[12px] truncate".to_string()],
+                vec![Attribute::property("style", format!("color: {fg}; opacity: 0.82;"))],
+                vec![NodeBlueprint::text(description.clone())],
+            );
+
+            let mut left3 = Vec::new();
+            if *verified {
+                left3.push(render_codicon(Codicon::PassFilled, 12.0, Some("#3794ff")));
+            }
+            left3.push(NodeBlueprint::element(
+                Tag::Span,
+                vec!["text-[11px] font-medium truncate".to_string()],
+                vec![Attribute::property("style", format!("color: {muted};"))],
+                vec![NodeBlueprint::text(publisher.clone())],
+            ));
+            let mut right3 = Vec::new();
+            if let Some(cmd) = action_command {
+                let h_act = handle.clone();
+                let cmd_c = cmd.clone();
+                let args_c = action_args.clone();
+                let tip = action_tooltip.clone().unwrap_or_default();
+                if !*installed {
+                    right3.push(NodeBlueprint::element(
+                        Tag::Button,
+                        vec!["h-[18px] px-2 rounded-[2px] text-[11px] font-medium border-0 cursor-pointer".to_string()],
+                        vec![
+                            Attribute::property("title", tip),
+                            Attribute::property("data-extension-action", "install"),
+                            Attribute::property(
+                                "style",
+                                format!("background-color: {btn_bg}; color: {btn_fg};"),
+                            ),
+                            Attribute::event_listener(EventType::Click, move |e: Event| {
+                                e.stop_propagation();
+                                h_act.exec(&cmd_c, args_c.clone());
+                            }),
+                        ],
+                        vec![NodeBlueprint::text("Install")],
+                    ));
+                } else {
+                    right3.push(NodeBlueprint::element(
+                        Tag::Button,
+                        vec!["w-[20px] h-[20px] rounded-[2px] flex items-center justify-center border-0 bg-transparent cursor-pointer hover:bg-[#3c3c3c]".to_string()],
+                        vec![
+                            Attribute::property("title", tip),
+                            Attribute::property("data-extension-action", "manage"),
+                            Attribute::event_listener(EventType::Click, move |e: Event| {
+                                e.stop_propagation();
+                                h_act.exec(&cmd_c, args_c.clone());
+                            }),
+                        ],
+                        vec![render_codicon(Codicon::SettingsGear, 13.0, Some(muted))],
+                    ));
+                }
+            }
+            let row3 = NodeBlueprint::element(
+                Tag::Div,
+                vec!["flex items-center justify-between gap-1.5 mt-[2px]".to_string()],
+                Vec::new(),
+                vec![
+                    NodeBlueprint::element(
+                        Tag::Div,
+                        vec!["flex items-center gap-1 min-w-0".to_string()],
+                        Vec::new(),
+                        left3,
+                    ),
+                    NodeBlueprint::element(
+                        Tag::Div,
+                        vec!["shrink-0 flex items-center".to_string()],
+                        Vec::new(),
+                        right3,
+                    ),
+                ],
+            );
+            let mut attrs = vec![Attribute::property("data-extension-card", id.clone())];
+            if let Some(cmd) = click_command {
+                let h_click = handle.clone();
+                let cmd_owned = cmd.clone();
+                let args_owned = click_args.clone();
+                attrs.push(Attribute::event_listener(EventType::Click, move |e: Event| {
+                    e.stop_propagation();
+                    h_click.exec(&cmd_owned, args_owned.clone());
+                }));
+            }
+            NodeBlueprint::element(
+                Tag::Div,
+                vec!["w-full px-3 py-1.5 flex items-start gap-2.5 cursor-pointer select-none hover:bg-[#2a2d2e] shrink-0".to_string()],
+                attrs,
+                vec![
+                    icon_box,
+                    NodeBlueprint::element(
+                        Tag::Div,
+                        vec!["flex-1 min-w-0 flex flex-col gap-[2px]".to_string()],
+                        Vec::new(),
+                        vec![row1, row2, row3],
+                    ),
+                ],
             )
         }
         PluginViewNode::Badge { text, color } => {

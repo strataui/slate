@@ -1,0 +1,100 @@
+{
+  "name": "Julia",
+  "scopeName": "source.julia",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "keyword.operator.julia",
+      "match": "<-|->|%[^%\\s]*%|\\|>"
+    },
+    {
+      "name": "keyword.control.julia",
+      "match": "\\b(?:if|elseif|else|for|while|break|continue|return|try|catch|finally|throw|do|end|begin|let)\\b"
+    },
+    {
+      "name": "keyword.other.julia",
+      "match": "\\b(?:module|import|using|export|function|macro|struct|mutable|abstract|primitive|type|const|global|local|where|in|isa|baremodule|quote)\\b"
+    },
+    {
+      "name": "constant.language.boolean.julia",
+      "match": "(?<![\\w$])(?:true|false|nothing|missing|NaN|Inf)(?![\\w])"
+    },
+    {
+      "name": "support.type.julia",
+      "match": "\\b(?:Int|Int64|Float64|Bool|String|Char|Vector|Matrix|Array|Dict|Set|Tuple|Symbol|Nothing|Any|Number)\\b"
+    },
+    {
+      "name": "entity.name.function.julia",
+      "match": "\\b[a-zA-Z_][\\w]*(?=\\s*\\()"
+    },
+    {
+      "name": "entity.name.type.julia",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.julia",
+      "match": "=>|->|::|&&|\\|\\||==|!=|<=|>=|[-+*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.julia",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.julia",
+          "begin": "\\#=",
+          "end": "=\\#"
+        },
+        {
+          "name": "comment.line.julia",
+          "match": "\\#.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.julia",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.julia",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.julia",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.julia",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.julia",
+          "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
+        }
+      ]
+    }
+  }
+}

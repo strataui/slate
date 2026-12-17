@@ -1,4 +1,4 @@
-//! 22px VS Code Status Bar with ALL 7 Interactive Pickers:
+//! 22px Status Bar with ALL 7 Interactive Pickers:
 //! 1. Remote `><` Pill -> Remote Explorer
 //! 2. Git Branch -> Branch Checkout Picker
 //! 3. Diagnostics (`⊗ 0 ⚠ 0`) -> Problems Panel

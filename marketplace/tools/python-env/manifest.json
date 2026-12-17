@@ -1,0 +1,52 @@
+{
+  "id": "slate.python-env",
+  "name": "Python Environments",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "Python projects, virtual environments and environment managers (venv, Conda, PyEnv, Pipenv, Poetry).",
+  "categories": [
+    "Tools"
+  ],
+  "runtime": "lua",
+  "entry": "main.lua",
+  "capabilities": [
+    "fs-read-workspace",
+    "process-spawn",
+    "sidebar-views",
+    "commands"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "views": [
+      {
+        "id": "python.projects",
+        "container_id": "python",
+        "title": "PYTHON PROJECTS",
+        "order": 60
+      },
+      {
+        "id": "python.envs",
+        "container_id": "python",
+        "title": "ENVIRONMENT MANAGERS",
+        "order": 61
+      }
+    ],
+    "commands": [
+      {
+        "id": "python.refresh",
+        "title": "Python: Refresh Environments",
+        "category": "Python Environments"
+      }
+    ],
+    "activity_containers": [
+      {
+        "id": "python",
+        "title": "Python",
+        "icon": "python",
+        "order": 7
+      }
+    ]
+  }
+}

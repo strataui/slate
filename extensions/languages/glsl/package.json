@@ -1,0 +1,40 @@
+{
+  "name": "slate-lang-glsl",
+  "displayName": "GLSL / HLSL Language",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "GLSL / HLSL syntax highlighting and built-in syntax validation.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "glsl",
+        "aliases": [
+          "GLSL / HLSL",
+          "glsl"
+        ],
+        "extensions": [
+          ".glsl",
+          ".vert",
+          ".frag",
+          ".geom",
+          ".comp",
+          ".hlsl",
+          ".fx"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "glsl",
+        "scopeName": "source.glsl",
+        "path": "./syntaxes/glsl.tmLanguage.json"
+      }
+    ],
+    "intellisense": "./intellisense.json"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "slate-lang-solidity",
+  "displayName": "Solidity Language",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Solidity syntax highlighting and built-in syntax validation.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "solidity",
+        "aliases": [
+          "Solidity",
+          "solidity"
+        ],
+        "extensions": [
+          ".sol"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "solidity",
+        "scopeName": "source.solidity",
+        "path": "./syntaxes/solidity.tmLanguage.json"
+      }
+    ],
+    "intellisense": "./intellisense.json"
+  }
+}

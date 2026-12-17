@@ -1,0 +1,30 @@
+{
+  "id": "slate.lsp-lua",
+  "name": "Lua (lua-language-server) Language Server",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "Lua language server. Requires `lua-language-server` on your PATH.",
+  "categories": [
+    "Language Servers"
+  ],
+  "runtime": "declarative",
+  "capabilities": [
+    "process-spawn",
+    "language-provider"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "lsp": [
+      {
+        "language": "lua",
+        "command": "lua-language-server",
+        "args": [],
+        "root_markers": [
+          ".luarc.json"
+        ]
+      }
+    ]
+  }
+}

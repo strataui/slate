@@ -1,0 +1,45 @@
+{
+  "id": "slate.todo-tree",
+  "name": "TODO Tree",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "Lists TODO, FIXME, HACK and XXX comments across the workspace.",
+  "categories": [
+    "Tools"
+  ],
+  "runtime": "lua",
+  "entry": "main.lua",
+  "capabilities": [
+    "fs-read-workspace",
+    "sidebar-views",
+    "commands"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "views": [
+      {
+        "id": "todo.items",
+        "container_id": "todo",
+        "title": "ANNOTATIONS",
+        "order": 60
+      }
+    ],
+    "commands": [
+      {
+        "id": "todo.refresh",
+        "title": "TODO Tree: Refresh",
+        "category": "TODO Tree"
+      }
+    ],
+    "activity_containers": [
+      {
+        "id": "todo",
+        "title": "TODO Tree",
+        "icon": "list-tree",
+        "order": 9
+      }
+    ]
+  }
+}

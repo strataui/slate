@@ -3,7 +3,7 @@
   "displayName": "Go Language & IntelliSense",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "Go Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "Go Language & IntelliSense \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],
@@ -37,14 +37,6 @@
         "path": "./snippets/go.json"
       }
     ],
-    "intellisense": "./intellisense.json",
-    "lsp": {
-      "language": "go",
-      "command": "gopls",
-      "args": [],
-      "rootMarkers": [
-        "go.mod"
-      ]
-    }
+    "intellisense": "./intellisense.json"
   }
 }

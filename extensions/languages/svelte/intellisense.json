@@ -1,0 +1,53 @@
+{
+  "completions": [
+    {
+      "label": "if",
+      "kind": "keyword"
+    },
+    {
+      "label": "else",
+      "kind": "keyword"
+    },
+    {
+      "label": "each",
+      "kind": "keyword"
+    },
+    {
+      "label": "await",
+      "kind": "keyword"
+    },
+    {
+      "label": "then",
+      "kind": "keyword"
+    },
+    {
+      "label": "catch",
+      "kind": "keyword"
+    },
+    {
+      "label": "key",
+      "kind": "keyword"
+    },
+    {
+      "label": "const",
+      "kind": "keyword"
+    },
+    {
+      "label": "debug",
+      "kind": "keyword"
+    },
+    {
+      "label": "html",
+      "kind": "keyword"
+    },
+    {
+      "label": "render",
+      "kind": "keyword"
+    },
+    {
+      "label": "snippet",
+      "kind": "keyword"
+    }
+  ],
+  "outlinePatterns": []
+}

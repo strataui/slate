@@ -2,7 +2,7 @@
 //!
 //! Resolves every setting key through:
 //! `Default (schema)` → `User (settings.json)` → `Workspace (.slate/settings.json)` → `[Language]`.
-//! Ships 50+ authentic VS Code schemas organized into exact hierarchical TOC categories
+//! Ships 50+ authentic schemas organized into exact hierarchical TOC categories
 //! (`Commonly Used`, `Text Editor > Cursor/Find/Font/Formatting/Diff Editor/Minimap/Suggestions/Files`,
 //! `Workbench > Appearance/Breadcrumbs/Editor Management/Settings Editor/Zen Mode`, `Window`,
 //! `Features > Explorer/Search/Debug/Testing/Terminal`, `Application`, `Security`, `Extensions`),
@@ -154,7 +154,7 @@ impl SettingsService {
         }
     }
 
-    /// Commonly Used top-level VS Code setting keys shown when `Commonly Used` is selected.
+    /// Commonly Used top-level setting keys shown when `Commonly Used` is selected.
     pub const COMMONLY_USED_KEYS: &'static [&'static str] = &[
         "files.autoSave",
         "editor.fontSize",
@@ -168,7 +168,7 @@ impl SettingsService {
         "workbench.iconTheme",
     ];
 
-    /// Canonical hierarchical TOC structure matching VS Code Settings Editor.
+    /// Canonical hierarchical TOC structure matching Settings Editor.
     pub fn toc_tree() -> Vec<(&'static str, Vec<&'static str>)> {
         vec![
             ("Commonly Used", vec![]),
@@ -213,7 +213,7 @@ impl SettingsService {
         ]
     }
 
-    /// Creates a [`SettingsService`] pre-populated with 52 authentic VS Code IDE schemas.
+    /// Creates a [`SettingsService`] pre-populated with 52 authentic IDE schemas.
     pub fn with_core_schemas() -> Self {
         let svc = Self::new();
         let core_schemas = vec![
@@ -484,7 +484,7 @@ impl SettingsService {
                 "workbench.iconTheme",
                 "Workbench/Appearance",
                 "File Icon Theme",
-                "Specifies the file icon theme displayed in the Explorer and tabs.",
+                "Built-in file icon theme displayed in the Explorer and editor tabs (seti: colorful language icons, minimal: monochrome file glyphs, none: hide file icons).",
                 &["seti", "minimal", "none"],
                 "seti",
             ),
@@ -837,7 +837,7 @@ impl SettingsService {
         self.reset(scope, key);
     }
 
-    /// Lists all registered schemas filtered by VS Code query syntax:
+    /// Lists all registered schemas filtered by query syntax:
     /// supports `@modified`, `@ext:<source>`, `@feature:<name>`, `@lang:<id>`, `@id:<key>`,
     /// plus free-text matching on key, title, category, and description.
     pub fn search_schemas(&self, query: &str) -> Vec<SettingSchema> {
@@ -927,7 +927,7 @@ impl SettingsService {
             .collect()
     }
 
-    /// Parses VS Code-format `settings.json` (including `"[rust]": { ... }` language blocks)
+    /// Parses standard `settings.json` (including `"[rust]": { ... }` language blocks)
     /// into either `User` or `Workspace` scope.
     pub fn load_json(&self, is_workspace: bool, json_str: &str) -> Result<usize, String> {
         let parsed: Value =
@@ -1024,10 +1024,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_50_plus_schemas_and_vscode_filter_tokens() {
+    fn test_50_plus_schemas_and_standard_filter_tokens() {
         let svc = SettingsService::with_core_schemas();
         let all = svc.search_schemas("");
-        assert!(all.len() >= 50, "Expected 50+ authentic VS Code schemas, got {}", all.len());
+        assert!(all.len() >= 50, "Expected 50+ authentic schemas, got {}", all.len());
 
         // Initially 0 modified
         assert!(svc.search_schemas("@modified").is_empty());

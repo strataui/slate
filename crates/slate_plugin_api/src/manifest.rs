@@ -59,6 +59,8 @@ pub enum RuntimeKind {
     /// Pure declarative JSON/grammar/theme/icon pack requiring zero code execution.
     #[default]
     Declarative,
+    /// Sandboxed Lua 5.4 script (`main.lua`) with a capability-checked `slate` API.
+    Lua,
     /// Out-of-process stdio JSON-RPC helper (e.g. LSP server / DAP adapter bridge).
     ExternalProcess,
 }
@@ -83,7 +85,7 @@ pub enum ActivationEvent {
 }
 
 impl ActivationEvent {
-    /// Parses VS Code-style activation strings (`"*"`, `"onLanguage:rust"`, `"onCommand:foo.bar"`, etc.).
+    /// Parses standard activation strings (`"*"`, `"onLanguage:rust"`, `"onCommand:foo.bar"`, etc.).
     pub fn parse_str(s: &str) -> Option<Self> {
         let trimmed = s.trim();
         if trimmed == "*" || trimmed == "onStartupFinished" {
@@ -162,6 +164,22 @@ pub struct ContributedLanguage {
     pub lsp_args: Vec<String>,
 }
 
+/// Language server contributed by an extension. Installing the extension installs and enables
+/// the server; uninstalling or disabling it shuts the server down.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ContributedLsp {
+    pub language: String,
+    pub command: String,
+    #[serde(default)]
+    pub args: Vec<String>,
+    #[serde(default)]
+    pub root_markers: Vec<String>,
+    /// How to obtain the server binary when it is not on `$PATH`:
+    /// `managed` (built-in installer), `npm:<pkg>`, `cargo:<crate>`, `go:<module>`, `pip:<pkg>`.
+    #[serde(default)]
+    pub install_method: Option<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ContributedTheme {
     pub id: String,
@@ -197,6 +215,8 @@ pub struct PluginContributes {
     pub icon_themes: Vec<ContributedTheme>,
     #[serde(default)]
     pub settings: Vec<ContributedSetting>,
+    #[serde(default)]
+    pub lsp: Vec<ContributedLsp>,
 }
 
 /// Complete extension manifest stored as `manifest.json` inside every `.slx` bundle and
@@ -255,4 +275,31 @@ impl PluginManifest {
             .filter_map(|s| ActivationEvent::parse_str(s))
             .collect()
     }
+}
+
+/// File extensions of native machine-code libraries. Extensions may never ship these:
+/// Slate does not load native code into its process.
+pub const NATIVE_CODE_SUFFIXES: &[&str] = &[".so", ".dylib", ".dll", ".pyd", ".node", ".rlib", ".a", ".o", ".exe"];
+
+/// Returns a user-facing warning when an extension attempts direct native/Rust code injection,
+/// either by declaring a native runtime or by bundling a native library.
+pub fn native_injection_warning<'a>(
+    declared_runtime: Option<&str>,
+    file_names: impl IntoIterator<Item = &'a str>,
+) -> Option<String> {
+    const GUIDANCE: &str = "Slate does not load native or Rust code into the editor process. \
+Extensions must be written as declarative JSON, sandboxed Lua (main.lua) or sandboxed WebAssembly.";
+    if let Some(rt) = declared_runtime {
+        let rt = rt.trim().to_ascii_lowercase();
+        if matches!(rt.as_str(), "native" | "rust" | "dylib" | "cdylib" | "binary") {
+            return Some(format!("Blocked extension: runtime \"{rt}\" is not allowed. {GUIDANCE}"));
+        }
+    }
+    for name in file_names {
+        let lower = name.to_ascii_lowercase();
+        if NATIVE_CODE_SUFFIXES.iter().any(|s| lower.ends_with(s)) {
+            return Some(format!("Blocked extension: it bundles native code ('{name}'). {GUIDANCE}"));
+        }
+    }
+    None
 }

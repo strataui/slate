@@ -1,0 +1,96 @@
+{
+  "name": "Dart",
+  "scopeName": "source.dart",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "keyword.control.dart",
+      "match": "\\b(?:if|else|switch|case|default|for|while|do|break|continue|return|try|catch|finally|throw|await|yield|rethrow)\\b"
+    },
+    {
+      "name": "keyword.other.dart",
+      "match": "\\b(?:abstract|as|async|class|const|covariant|late|dynamic|enum|export|extends|extension|external|factory|final|get|hide|implements|import|in|interface|is|library|mixin|new|on|operator|part|required|sealed|set|show|static|super|this|typedef|var|with)\\b"
+    },
+    {
+      "name": "constant.language.boolean.dart",
+      "match": "(?<![\\w$])(?:true|false|null)(?![\\w])"
+    },
+    {
+      "name": "support.type.dart",
+      "match": "\\b(?:int|double|num|String|bool|List|Map|Set|Future|Stream|Iterable|Object|void|Never|Function|Type|Record)\\b"
+    },
+    {
+      "name": "entity.name.function.dart",
+      "match": "\\b[a-zA-Z_][\\w]*(?=\\s*\\()"
+    },
+    {
+      "name": "entity.name.type.dart",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.dart",
+      "match": "=>|->|::|&&|\\|\\||==|!=|<=|>=|[-+*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.dart",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.dart",
+          "begin": "/\\*",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.line.dart",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.dart",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.dart",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.dart",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.dart",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.dart",
+          "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
+        }
+      ]
+    }
+  }
+}

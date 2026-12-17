@@ -1,0 +1,96 @@
+{
+  "name": "Haskell",
+  "scopeName": "source.haskell",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "keyword.control.haskell",
+      "match": "\\b(?:if|then|else|case|of|do|where|let|in)\\b"
+    },
+    {
+      "name": "keyword.other.haskell",
+      "match": "\\b(?:module|import|qualified|as|hiding|data|type|newtype|class|instance|deriving|infix|infixl|infixr|foreign|default|forall)\\b"
+    },
+    {
+      "name": "constant.language.boolean.haskell",
+      "match": "(?<![\\w$])(?:True|False|Nothing|Just|Left|Right)(?![\\w])"
+    },
+    {
+      "name": "support.type.haskell",
+      "match": "\\b(?:Int|Integer|Float|Double|Bool|Char|String|Maybe|Either|IO|Ordering|Word|Rational)\\b"
+    },
+    {
+      "name": "entity.name.function.haskell",
+      "match": "\\b[a-zA-Z_][\\w]*(?=\\s*\\()"
+    },
+    {
+      "name": "entity.name.type.haskell",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.haskell",
+      "match": "=>|->|::|&&|\\|\\||==|!=|<=|>=|[-+*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.haskell",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.haskell",
+          "begin": "\\{\\-",
+          "end": "\\-\\}"
+        },
+        {
+          "name": "comment.line.haskell",
+          "match": "\\-\\-.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.haskell",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.haskell",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.haskell",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.haskell",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.haskell",
+          "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
+        }
+      ]
+    }
+  }
+}

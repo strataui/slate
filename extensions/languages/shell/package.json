@@ -3,7 +3,7 @@
   "displayName": "Shell Script (Bash/Zsh) & IntelliSense",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "Shell Script (Bash/Zsh) & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "Shell Script (Bash/Zsh) & IntelliSense \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],
@@ -43,16 +43,6 @@
         "path": "./snippets/shellscript.json"
       }
     ],
-    "intellisense": "./intellisense.json",
-    "lsp": {
-      "language": "shellscript",
-      "command": "bash-language-server",
-      "args": [
-        "start"
-      ],
-      "rootMarkers": [
-        ".git"
-      ]
-    }
+    "intellisense": "./intellisense.json"
   }
 }

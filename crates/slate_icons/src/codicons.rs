@@ -37,6 +37,8 @@ pub enum Codicon {
     RemoteExplorer,
     Account,
     SettingsGear,
+    Python,
+    CppTools,
 
     // Explorer & Tree
     ChevronRight,
@@ -155,6 +157,8 @@ impl Codicon {
             "chrome-maximize" => Some(Self::ChromeMaximize),
             "chrome-restore" => Some(Self::ChromeRestore),
             "chrome-close" => Some(Self::ChromeClose),
+            "python" | "python-env" => Some(Self::Python),
+            "cpp-tools" | "cmake" | "cpp" => Some(Self::CppTools),
             "files" | "explorer" => Some(Self::Files),
             "search" => Some(Self::Search),
             "source-control" | "git" => Some(Self::SourceControl),
@@ -312,6 +316,15 @@ impl Codicon {
                 false,
             ),
 
+            Self::Python => (
+                "M12 3H10a3 3 0 0 0-3 3v3h6v1.2H6.5A3.5 3.5 0 0 0 3 13.5v1A3.5 3.5 0 0 0 6.5 18H8v-2.5A3.5 3.5 0 0 1 11.5 12h3A2.5 2.5 0 0 0 17 9.5V6a3 3 0 0 0-3-3h-2z M17 12v2.5a3.5 3.5 0 0 1-3.5 3.5h-3A2.5 2.5 0 0 0 8 20.5V21a3 3 0 0 0 3 3h3a3 3 0 0 0 3-3v-3h1.5a3.5 3.5 0 0 0 3.5-3.5v-1A3.5 3.5 0 0 0 17.5 12 M10 5.5h.01 M14 21h.01",
+                false,
+            ),
+            Self::CppTools => (
+                "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z M14 3v5h5 M10 12.5 8.5 14l1.5 1.5 M14 12.5l1.5 1.5-1.5 1.5 M12.5 11.5l-1 5",
+                false,
+            ),
+
             // Explorer & Tree
             Self::ChevronRight => ("M9 6l6 6-6 6", false),
             Self::ChevronDown => ("M6 9l6 6 6-6", false),
@@ -435,11 +448,31 @@ impl Codicon {
 
 /// Renders any [`Codicon`] as a crisp inline SVG [`NodeBlueprint`].
 pub fn render_codicon(icon: Codicon, size_px: f32, color: Option<&str>) -> NodeBlueprint {
-    let (path_d, filled) = icon.svg_path();
     let stroke_or_fill = color.unwrap_or("currentColor");
     let svg_style = format!(
         "width: {size_px:.0}px; height: {size_px:.0}px; color: {stroke_or_fill};"
     );
+
+    // Icons mirroring glyphs 1:1 are filled outlines in their native viewBox.
+    if let Some((view_box, path_d, evenodd)) = crate::activity_glyphs::activity_glyph(icon) {
+        let mut path_attrs = vec![Attribute::property("d", path_d)];
+        if evenodd {
+            path_attrs.push(Attribute::property("fill-rule", "evenodd"));
+        }
+        return NodeBlueprint::element(
+            Tag::Svg,
+            vec!["inline-block shrink-0 select-none".to_string()],
+            vec![
+                Attribute::property("viewBox", view_box),
+                Attribute::property("fill", stroke_or_fill),
+                Attribute::property("stroke", "none"),
+                Attribute::property("style", svg_style),
+            ],
+            vec![NodeBlueprint::element(Tag::Path, Vec::new(), path_attrs, Vec::new())],
+        );
+    }
+
+    let (path_d, filled) = icon.svg_path();
 
     let (fill_attr, stroke_attr) = if filled {
         (stroke_or_fill, "none")

@@ -1,0 +1,36 @@
+{
+  "name": "slate-lang-powershell",
+  "displayName": "PowerShell Language",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "PowerShell syntax highlighting and built-in syntax validation.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "powershell",
+        "aliases": [
+          "PowerShell",
+          "powershell"
+        ],
+        "extensions": [
+          ".ps1",
+          ".psm1",
+          ".psd1"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "powershell",
+        "scopeName": "source.powershell",
+        "path": "./syntaxes/powershell.tmLanguage.json"
+      }
+    ],
+    "intellisense": "./intellisense.json"
+  }
+}

@@ -1,4 +1,4 @@
-//! Top-level VS Code Workbench Shell Composition (`render_workbench`).
+//! Top-level Workbench Shell Composition (`render_workbench`).
 
 pub mod activity_bar;
 pub mod bottom_panel;
@@ -147,9 +147,10 @@ pub fn render_workbench(handle: &WorkbenchHandle) -> NodeBlueprint {
         let h_dismiss = handle.clone();
         NodeBlueprint::element(
             Tag::Div,
-            vec!["w-full h-full flex flex-col overflow-hidden relative select-none".to_string()],
+            vec!["w-full h-full flex flex-col overflow-hidden relative select-none cursor-default".to_string()],
             vec![
                 Attribute::property("data-slate", "true"),
+                Attribute::property("data-dismiss-backdrop", "true"),
                 Attribute::property("data-studio-theme", theme.id.clone()),
                 Attribute::property("style", format!("background-color: {bg}; color: {fg};")),
                 Attribute::event_listener(EventType::Click, move |_e: Event| {

@@ -1,0 +1,26 @@
+{
+  "id": "slate.theme-nordic-slate",
+  "name": "Nordic Slate",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "Nordic Slate color theme for Slate.",
+  "categories": [
+    "Themes"
+  ],
+  "runtime": "declarative",
+  "capabilities": [
+    "themes"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "nordic-slate",
+        "label": "Nordic Slate",
+        "path": "themes/nordic-slate.json"
+      }
+    ]
+  }
+}

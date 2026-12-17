@@ -1,15 +1,19 @@
-//! Unified VS Code-Compatible TextMate Grammar, Language Configuration, Snippets,
+//! Unified the editor-Compatible TextMate Grammar, Language Configuration, Snippets,
 //! IntelliSense, and Auto-LSP Engine (`slate-grammar`).
 //!
 //! Enables Slate to support 30+ built-in languages (and hundreds of dropped-in third-party
-//! VS Code `.tmLanguage.json` / `language-configuration.json` packs) with zero Rust recompilation.
+//! `.tmLanguage.json` / `language-configuration.json` packs) with zero Rust recompilation.
 
+mod embedded {
+    include!(concat!(env!("OUT_DIR"), "/embedded_languages.rs"));
+}
 pub mod intellisense;
 pub mod lang_config;
 pub mod loader;
 pub mod scope_map;
 pub mod snippets;
 pub mod textmate;
+pub mod validator;
 
 pub use intellisense::{
     find_workspace_definitions, GrammarCompletionProvider, GrammarFormattingProvider,

@@ -1,0 +1,26 @@
+{
+  "id": "slate.theme-midnight-amber",
+  "name": "Midnight Amber",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "Midnight Amber color theme for Slate.",
+  "categories": [
+    "Themes"
+  ],
+  "runtime": "declarative",
+  "capabilities": [
+    "themes"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "midnight-amber",
+        "label": "Midnight Amber",
+        "path": "themes/midnight-amber.json"
+      }
+    ]
+  }
+}

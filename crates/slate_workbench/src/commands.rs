@@ -219,7 +219,7 @@ impl CommandService {
     }
 }
 
-/// Lightweight VS Code-style fuzzy matcher scoring exact prefix > substring > subsequence matches.
+/// Lightweight standard fuzzy matcher scoring exact prefix > substring > subsequence matches.
 pub fn fuzzy_score(query_lower: &str, label: &str, id: &str) -> Option<i32> {
     if query_lower.is_empty() {
         return Some(100);

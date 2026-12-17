@@ -1,0 +1,67 @@
+{
+  "name": "Batch",
+  "scopeName": "source.batch",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "keyword.control.batch",
+      "match": "\\b(?:if|else|for|goto|call|exit)\\b"
+    },
+    {
+      "name": "keyword.other.batch",
+      "match": "\\b(?:echo|set|setlocal|endlocal|shift|pause|title|cd|del|copy|move|mkdir|rmdir|start)\\b"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.batch",
+          "match": "\\bREM\\b.*$|::.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.batch",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.batch",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.batch",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.batch",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.batch",
+          "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
+        }
+      ]
+    }
+  }
+}

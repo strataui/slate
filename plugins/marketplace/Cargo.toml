@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
-description = "Extensions Marketplace plugin for Slate connecting live to the Go .slx Extension Registry Server"
+description = "Extensions Marketplace plugin for Slate backed by the online HTTPS Slate Marketplace index (no local registry)"
 
 [dependencies]
 slate-plugin-api = { workspace = true }
@@ -12,3 +12,4 @@ slate-plugin-host = { workspace = true }
 slate-workbench = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+ureq = { version = "2", default-features = false, features = ["tls"] }

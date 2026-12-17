@@ -1,4 +1,4 @@
-//! Complete 1:1 VS Code Preferences UI:
+//! Complete 1:1 Preferences UI:
 //! - Modern Floating Modal Windows (with `Open JSON`, `Open in Editor Tab`, `Maximize`, `Close`)
 //! - 1-Click Docked Editor Tab Mode sharing identical interactive widgets
 //! - **Settings Editor**: Search + live count + Filter Funnel (`@modified`, `@ext:`, `@feature:`, `@lang:`, `@id:`),

@@ -1,0 +1,50 @@
+{
+  "name": "Diff / Patch",
+  "scopeName": "source.diff",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "markup.heading.diff",
+      "match": "^(?:diff --git|index|---|\\+\\+\\+|@@).*$"
+    },
+    {
+      "name": "markup.inserted.diff",
+      "match": "^\\+.*$"
+    },
+    {
+      "name": "markup.deleted.diff",
+      "match": "^-.*$"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.diff",
+          "match": "(?!x)x"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.diff",
+          "match": "(?!x)x"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.diff",
+          "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
+        }
+      ]
+    }
+  }
+}

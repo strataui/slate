@@ -484,7 +484,7 @@ pub fn render_bottom_panel(
             let term_fg = theme.color("terminal.foreground", "#cccccc");
             let cursor_fg = theme.color("terminalCursor.foreground", "#aeafad");
 
-            // Right-side VS Code Terminal Instances & Split Panes List
+            // Right-side Terminal Instances & Split Panes List
             let mut term_tab_pills = Vec::new();
             for (t_idx, t) in wb.terminals.iter().enumerate() {
                 let is_active_tab = t_idx == wb.active_terminal;
@@ -699,7 +699,7 @@ pub fn render_bottom_panel(
                                                 }
                                             }
                                         } else {
-                                            // Unfocused terminal cursor: VS Code hollow outline box
+                                            // Unfocused terminal cursor: hollow outline box
                                             extra_style.push_str(&format!(
                                                 " border: 1px solid {cursor_fg};"
                                             ));
@@ -865,7 +865,7 @@ pub fn render_bottom_panel(
                                 if e.meta_key {
                                     return;
                                 }
-                                // VS Code terminal scrollback keyboard shortcuts
+                                // terminal scrollback keyboard shortcuts
                                 if e.shift_key && !e.ctrl_key && !e.alt_key {
                                     if e.key == "PageUp" {
                                         e.prevent_default();
@@ -882,7 +882,7 @@ pub fn render_bottom_panel(
                                         return;
                                     }
                                 }
-                                // VS Code terminal clipboard & clear chords
+                                // terminal clipboard & clear chords
                                 if e.ctrl_key && e.shift_key {
                                     let low = e.key.to_ascii_lowercase();
                                     if low == "c" {
@@ -984,7 +984,7 @@ pub fn render_bottom_panel(
                 ),
             ];
 
-            // Optional VS Code Launch Profile Dropdown (`+ ▾`)
+            // Optional Launch Profile Dropdown (`+ ▾`)
             if wb.terminal_profile_menu_open {
                 let menu_bg = theme.color("menu.background", "#1f1f1f");
                 let menu_border = theme.color("menu.border", "#454545");

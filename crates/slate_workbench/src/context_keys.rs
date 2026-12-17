@@ -1,7 +1,7 @@
 //! Context Keys & Boolean `when`-Clause Expression Evaluator.
 //!
 //! Powers conditional keybindings, menus, view visibility, and command preconditions
-//! with VS Code-compatible boolean expressions:
+//! with standard boolean expressions:
 //! - Logical operators: `&&`, `||`, `!`, parentheses `(...)`
 //! - Comparisons: `==`, `!=`, `in`
 //! - Literals: `'string'`, `"string"`, `true`, `false`, numbers, or bare context keys.
@@ -82,7 +82,7 @@ impl ContextKeyService {
             .unwrap_or_default()
     }
 
-    /// Evaluates a VS Code-style `when` expression string against current context keys.
+    /// Evaluates a standard `when` expression string against current context keys.
     /// Empty or whitespace-only expressions evaluate to `true`.
     pub fn evaluate(&self, expr: &str) -> bool {
         let trimmed = expr.trim();

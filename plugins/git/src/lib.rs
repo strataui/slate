@@ -589,40 +589,18 @@ impl StudioPlugin for GitPlugin {
                 let mut kids = vec![
                     PluginViewNode::Input {
                         id: "git-commit-message".into(),
-                        placeholder: format!("Message (branch: {})", st.branch),
+                        placeholder: format!("Message (Ctrl+Enter to commit on \"{}\")", st.branch),
                         value: st.commit_message.clone(),
                         change_command: Some("git.setCommitMessage".into()),
                         submit_command: Some("git.commit".into()),
                     },
-                    PluginViewNode::Row {
-                        gap: 6,
-                        padding: 0,
-                        children: vec![
-                            PluginViewNode::Button {
-                                label: "Commit".into(),
-                                codicon: Some("check".into()),
-                                primary: true,
-                                command: "git.commit".into(),
-                                args: json!(null),
-                                tooltip: Some("Commit staged changes".into()),
-                            },
-                            PluginViewNode::Button {
-                                label: "Stage".into(),
-                                codicon: Some("add".into()),
-                                primary: false,
-                                command: "git.stageAll".into(),
-                                args: json!(null),
-                                tooltip: Some("Stage all working tree changes".into()),
-                            },
-                            PluginViewNode::Button {
-                                label: "Sync".into(),
-                                codicon: Some("refresh".into()),
-                                primary: false,
-                                command: "git.refresh".into(),
-                                args: json!(null),
-                                tooltip: Some("Refresh Git status".into()),
-                            },
-                        ],
+                    PluginViewNode::Button {
+                        label: "Commit".into(),
+                        codicon: Some("check".into()),
+                        primary: true,
+                        command: "git.commit".into(),
+                        args: json!(null),
+                        tooltip: Some("Commit staged changes".into()),
                     },
                 ];
 
@@ -637,8 +615,8 @@ impl StudioPlugin for GitPlugin {
                     for f in &st.staged {
                         kids.push(PluginViewNode::TreeItem {
                             id: format!("git-staged:{}", f.path),
-                            label: f.path.clone(),
-                            description: None,
+                            label: file_name_of(&f.path),
+                            description: parent_dir_of(&f.path),
                             codicon: None,
                             file_icon_path: Some(f.path.clone()),
                             is_dir: false,
@@ -687,8 +665,8 @@ impl StudioPlugin for GitPlugin {
                         let col = if code == "U" { "#73c991" } else { "#e2c08d" };
                         kids.push(PluginViewNode::TreeItem {
                             id: format!("git-wt:{}", f.path),
-                            label: f.path.clone(),
-                            description: None,
+                            label: file_name_of(&f.path),
+                            description: parent_dir_of(&f.path),
                             codicon: None,
                             file_icon_path: Some(f.path.clone()),
                             is_dir: false,
@@ -972,4 +950,13 @@ mod tests {
 
         let _ = std::fs::remove_dir_all(&tmp);
     }
+}
+
+/// Last path segment shown as the row label (the folder goes into the muted description).
+fn file_name_of(path: &str) -> String {
+    path.rsplit('/').next().unwrap_or(path).to_string()
+}
+
+fn parent_dir_of(path: &str) -> Option<String> {
+    path.rsplit_once('/').map(|(dir, _)| dir.to_string()).filter(|d| !d.is_empty())
 }

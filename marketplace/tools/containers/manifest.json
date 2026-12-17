@@ -1,0 +1,100 @@
+{
+  "id": "slate.containers",
+  "name": "Containers",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "Browse and manage containers, images, networks, volumes and registries.",
+  "categories": [
+    "Tools"
+  ],
+  "runtime": "lua",
+  "entry": "main.lua",
+  "capabilities": [
+    "process-spawn",
+    "fs-read-outside-workspace",
+    "sidebar-views",
+    "commands"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "views": [
+      {
+        "id": "containers.containers",
+        "container_id": "containers",
+        "title": "CONTAINERS",
+        "order": 60
+      },
+      {
+        "id": "containers.images",
+        "container_id": "containers",
+        "title": "IMAGES",
+        "order": 61
+      },
+      {
+        "id": "containers.networks",
+        "container_id": "containers",
+        "title": "NETWORKS",
+        "order": 62
+      },
+      {
+        "id": "containers.volumes",
+        "container_id": "containers",
+        "title": "VOLUMES",
+        "order": 63
+      },
+      {
+        "id": "containers.registries",
+        "container_id": "containers",
+        "title": "REGISTRIES",
+        "order": 64
+      }
+    ],
+    "commands": [
+      {
+        "id": "containers.refresh",
+        "title": "Containers: Refresh",
+        "category": "Containers"
+      },
+      {
+        "id": "containers.start",
+        "title": "Containers: Start",
+        "category": "Containers"
+      },
+      {
+        "id": "containers.stop",
+        "title": "Containers: Stop",
+        "category": "Containers"
+      },
+      {
+        "id": "containers.restart",
+        "title": "Containers: Restart",
+        "category": "Containers"
+      },
+      {
+        "id": "containers.remove",
+        "title": "Containers: Remove",
+        "category": "Containers"
+      },
+      {
+        "id": "containers.removeImage",
+        "title": "Containers: Remove Image",
+        "category": "Containers"
+      },
+      {
+        "id": "containers.removeVolume",
+        "title": "Containers: Remove Volume",
+        "category": "Containers"
+      }
+    ],
+    "activity_containers": [
+      {
+        "id": "containers",
+        "title": "Containers",
+        "icon": "container",
+        "order": 6
+      }
+    ]
+  }
+}

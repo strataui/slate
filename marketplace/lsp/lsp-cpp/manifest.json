@@ -1,0 +1,42 @@
+{
+  "id": "slate.lsp-cpp",
+  "name": "C & C++ (clangd) Language Server",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "C and C++ completions, diagnostics and navigation.",
+  "categories": [
+    "Language Servers"
+  ],
+  "runtime": "declarative",
+  "capabilities": [
+    "process-spawn",
+    "language-provider"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "lsp": [
+      {
+        "language": "cpp",
+        "command": "clangd",
+        "args": [],
+        "root_markers": [
+          "compile_commands.json",
+          "CMakeLists.txt"
+        ],
+        "install_method": "managed"
+      },
+      {
+        "language": "c",
+        "command": "clangd",
+        "args": [],
+        "root_markers": [
+          "compile_commands.json",
+          "Makefile"
+        ],
+        "install_method": "managed"
+      }
+    ]
+  }
+}

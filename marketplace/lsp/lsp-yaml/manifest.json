@@ -1,0 +1,31 @@
+{
+  "id": "slate.lsp-yaml",
+  "name": "YAML Language Server",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "YAML schema validation and completions.",
+  "categories": [
+    "Language Servers"
+  ],
+  "runtime": "declarative",
+  "capabilities": [
+    "process-spawn",
+    "language-provider"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "lsp": [
+      {
+        "language": "yaml",
+        "command": "yaml-language-server",
+        "args": [
+          "--stdio"
+        ],
+        "root_markers": [],
+        "install_method": "npm:yaml-language-server"
+      }
+    ]
+  }
+}

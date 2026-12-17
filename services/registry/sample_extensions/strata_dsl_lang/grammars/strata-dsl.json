@@ -1,9 +1,0 @@
-{
-  "language_id": "strata-dsl",
-  "keywords": ["pipeline", "stage", "step", "input", "output", "env", "secret", "cache", "artifact"],
-  "control_keywords": ["when", "if", "else", "parallel", "retry", "timeout", "on_failure"],
-  "types": ["String", "Int", "Float", "Bool", "Path", "Duration", "Container"],
-  "booleans": ["true", "false", "null"],
-  "line_comment": "#",
-  "string_quotes": ["\"", "'"]
-}

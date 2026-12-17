@@ -8,8 +8,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 pub use manifest::{
+    native_injection_warning, NATIVE_CODE_SUFFIXES,
     ActivationEvent, Capability, ContributedActivityContainer, ContributedCommand,
-    ContributedKeybinding, ContributedLanguage, ContributedSetting, ContributedTheme,
+    ContributedKeybinding, ContributedLanguage, ContributedLsp, ContributedSetting, ContributedTheme,
     ContributedView, PluginContributes, PluginManifest, RuntimeKind,
 };
 pub use view::{PluginActionButton, PluginViewNode};

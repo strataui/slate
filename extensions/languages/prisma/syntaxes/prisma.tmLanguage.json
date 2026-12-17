@@ -1,0 +1,91 @@
+{
+  "name": "Prisma",
+  "scopeName": "source.prisma",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "meta.decorator.prisma",
+      "match": "@@?[A-Za-z_][\\w.]*"
+    },
+    {
+      "name": "keyword.other.prisma",
+      "match": "\\b(?:generator|datasource|model|enum|type|view)\\b"
+    },
+    {
+      "name": "constant.language.boolean.prisma",
+      "match": "(?<![\\w$])(?:true|false|null)(?![\\w])"
+    },
+    {
+      "name": "support.type.prisma",
+      "match": "\\b(?:String|Int|BigInt|Float|Decimal|Boolean|DateTime|Json|Bytes)\\b"
+    },
+    {
+      "name": "entity.name.function.prisma",
+      "match": "\\b[a-zA-Z_][\\w]*(?=\\s*\\()"
+    },
+    {
+      "name": "entity.name.type.prisma",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.prisma",
+      "match": "=>|->|::|&&|\\|\\||==|!=|<=|>=|[-+*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.prisma",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.prisma",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.prisma",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.prisma",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.prisma",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.prisma",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.prisma",
+          "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "slate-lang-batch",
+  "displayName": "Batch Language",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "Batch syntax highlighting and built-in syntax validation.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "batch",
+        "aliases": [
+          "Batch",
+          "batch"
+        ],
+        "extensions": [
+          ".bat",
+          ".cmd"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "batch",
+        "scopeName": "source.batch",
+        "path": "./syntaxes/batch.tmLanguage.json"
+      }
+    ],
+    "intellisense": "./intellisense.json"
+  }
+}

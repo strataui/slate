@@ -1,0 +1,31 @@
+{
+  "id": "slate.lsp-java",
+  "name": "Java (jdtls) Language Server",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "Eclipse JDT language server. Requires `jdtls` on your PATH.",
+  "categories": [
+    "Language Servers"
+  ],
+  "runtime": "declarative",
+  "capabilities": [
+    "process-spawn",
+    "language-provider"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "lsp": [
+      {
+        "language": "java",
+        "command": "jdtls",
+        "args": [],
+        "root_markers": [
+          "pom.xml",
+          "build.gradle"
+        ]
+      }
+    ]
+  }
+}

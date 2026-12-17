@@ -1,8 +1,8 @@
-//! Slate — Modular VS Code-Class IDE Composition Root.
+//! Slate — Modular native IDE Composition Root.
 //!
 //! Launches the full native CSD desktop workbench powered by the raw **Slate** microkernel
 //! (`strata-editor`, `default-features = false`), **PluginHost** (signed `.slx` + fuel-limited
-//! `wasmtime` sandbox), and 9 decoupled modular internal plugins:
+//! `wasmtime` sandbox), and 8 decoupled modular internal plugins:
 //! - `slate_plugin_explorer` (Workspace Tree, File Icons, Git Badges, CRUD)
 //! - `slate_plugin_search` (Multi-File Literal & Regex Search / Replace)
 //! - `slate_plugin_git` (Source Control, Stage/Commit/Diff/Branches/Stash/Blame/Timeline)
@@ -10,8 +10,7 @@
 //! - `slate_plugin_languages` (Decoupled Language Packs, IntelliSense, Hover, Formatters)
 //! - `slate_plugin_lsp` (JSON-RPC 2.0 Stdio Language Server Protocol Client)
 //! - `slate_plugin_debug` (JSON-RPC 2.0 DAP Client, Breakpoints, Call Stack, Variables, REPL)
-//! - `slate_plugin_remote` (Pure-Rust Docker/Podman Unix Socket API, DevContainers, SSH)
-//! - `slate_plugin_marketplace` (Live Go Extension Registry Marketplace + Ed25519 Hot-Install)
+//! - `slate_plugin_marketplace` (Online HTTPS Marketplace + Ed25519 Hot-Install)
 
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -25,7 +24,6 @@ use slate_plugin_languages::BuiltinLanguagesPlugin;
 use slate_plugin_lsp::LspPlugin;
 use slate_plugin_marketplace::MarketplacePlugin;
 use slate_plugin_outline_timeline::OutlineAndDepsPlugin;
-use slate_plugin_remote::RemotePlugin;
 use slate_plugin_search::SearchPlugin;
 use serde_json::json;
 use strata::{launch_with_frame, FrameOutcome};
@@ -213,10 +211,8 @@ fn main() -> Result<(), String> {
 
     let workspace_dir = workspace_dir
         .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
-    let registry_url = std::env::var("STRATA_REGISTRY_URL")
-        .ok()
-        .filter(|s| !s.trim().is_empty())
-        .unwrap_or_else(|| "http://127.0.0.1:8080".to_string());
+    // The Marketplace is online-only (HTTPS); there is no local registry, even in dev builds.
+    let registry_url = slate_plugin_marketplace::DEFAULT_MARKETPLACE_URL.to_string();
 
     let mut state = WorkbenchState::new(&workspace_dir);
     state.settings.set(
@@ -250,30 +246,37 @@ fn main() -> Result<(), String> {
     let outline = OutlineAndDepsPlugin::new();
     state.register_plugin(outline.clone());
 
-    // 6. Register Language Server Protocol (LSP) client plugin populated from extension `contributes.lsp`,
-    //    and auto-download missing managed servers into Slate's app-data directory in the background.
+    // 6. Register the Language Server Protocol client. It starts with ZERO servers: a language
+    //    server only exists once its LSP extension is installed from the online Marketplace
+    //    (installing downloads + enables the server, uninstalling shuts it down).
     let lsp = LspPlugin::new();
-    for spec in BuiltinLanguagesPlugin::catalog_lsp_specs() {
-        lsp.register_server_config(&spec.language_id, &spec.program, spec.args);
-    }
-    lsp.ensure_managed_servers_async();
-    state.register_plugin(lsp);
+    state.register_plugin(lsp.clone());
 
     // 7. Register Run & Debug plugin (DAP + breakpoints + tasks + Debug Console REPL).
     let debug = DebugPlugin::new(&state);
     state.register_plugin(debug.clone());
     state.action_hooks.push(debug.action_hook());
 
-    // 8. Register Remote Explorer plugin (Docker/Podman Unix socket + DevContainers + SSH).
-    let remote = RemotePlugin::new(&workspace_dir);
-    let explorer_for_remote = explorer.clone();
-    state.register_plugin(remote.clone());
-    state.action_hooks.push(remote.action_hook(Arc::new(move |new_fs| {
-        explorer_for_remote.set_fs(new_fs);
-    })));
+    // Remote Explorer is an installable extension (`slate.remote-explorer`), not a core tab.
 
     // 9. Register Extensions Marketplace plugin wired to PluginHost (wasmtime + Ed25519 .slx).
     let plugin_host = PluginHost::new(default_extensions_dir());
+    {
+        let lsp_install = lsp.clone();
+        plugin_host.on_lifecycle(Arc::new(move |rec, installed| {
+            for spec in &rec.manifest.contributes.lsp {
+                if installed {
+                    lsp_install.install_and_enable_extension_lsp(spec);
+                } else {
+                    lsp_install.unregister_server_config(&spec.language);
+                }
+            }
+        }));
+    }
+    let restored = plugin_host.load_installed_from_disk(&mut state);
+    if restored > 0 {
+        state.log_output("Plugin Host", &format!("Restored {restored} installed extension(s)"));
+    }
     let marketplace = MarketplacePlugin::new(plugin_host, registry_url);
     state.register_plugin(marketplace.clone());
     state.action_hooks.push(marketplace.action_hook());
@@ -483,7 +486,7 @@ fn main() -> Result<(), String> {
                 }
             }
 
-            // 4. Advance VS Code 530ms cursor blink phase (repaints ONLY on visibility flip!).
+            // 4. Advance 530ms cursor blink phase (repaints ONLY on visibility flip!).
             if wb_frame.with_mut(|st| st.tick_caret_blink()) {
                 dirty = true;
             }

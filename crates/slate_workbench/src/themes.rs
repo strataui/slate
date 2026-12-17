@@ -1,9 +1,9 @@
 //! Workbench & Editor Theme Engine (`ThemeService`).
 //!
-//! Defines a rich ~90-token VS Code-compatible semantic color system covering every
+//! Defines a rich ~90-token standard semantic color system covering every
 //! chrome surface (TitleBar, Activity Bar, Sidebar, Tabs, Breadcrumbs, Editor, Panel,
 //! Terminal, Status Bar, Remote Pill, Git Decorations, Badges, Inputs, Popups) plus
-//! syntax token colors, VS Code JSON theme import, and live `:root` CSS emission.
+//! syntax token colors, JSON theme import, and live `:root` CSS emission.
 
 use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
@@ -26,7 +26,7 @@ pub struct WorkbenchTheme {
     pub id: String,
     pub name: String,
     pub kind: ThemeKind,
-    /// Semantic VS Code-style workbench color tokens (e.g. `"titleBar.activeBackground"`).
+    /// Semantic standard workbench color tokens (e.g. `"titleBar.activeBackground"`).
     pub colors: HashMap<String, String>,
     /// Embedded syntax & editor surface colors mapped directly to `strata_editor::EditorTheme`.
     pub editor: EditorTheme,
@@ -57,7 +57,7 @@ impl WorkbenchTheme {
         lines.join("\n")
     }
 
-    /// Built-in default theme matching Modern VS Code Dark+ (`#181818` chrome / `#1f1f1f` editor).
+    /// Built-in default theme matching Modern Dark+ (`#181818` chrome / `#1f1f1f` editor).
     pub fn modern_dark_plus() -> Self {
         let mut c = HashMap::new();
         // Title Bar
@@ -72,7 +72,7 @@ impl WorkbenchTheme {
         c.insert("activityBar.background".into(), "#181818".into());
         c.insert("activityBar.foreground".into(), "#d7d7d7".into());
         c.insert("activityBar.inactiveForeground".into(), "#868686".into());
-        c.insert("activityBar.activeBorder".into(), "#0078d4".into());
+        c.insert("activityBar.activeBorder".into(), "#ffffff".into());
         c.insert("activityBar.border".into(), "#2b2b2b".into());
         c.insert("activityBarBadge.background".into(), "#0078d4".into());
         c.insert("activityBarBadge.foreground".into(), "#ffffff".into());
@@ -152,7 +152,7 @@ impl WorkbenchTheme {
             gutter_bg: "#1f1f1f".to_string(),
             gutter_fg: "#6e7681".to_string(),
             gutter_active_fg: "#cccccc".to_string(),
-            line_highlight: "#282828".to_string(),
+            line_highlight: "#262626".to_string(),
             selection_bg: "#264f78".to_string(),
             caret: "#aeafad".to_string(),
             border: "#2b2b2b".to_string(),
@@ -169,9 +169,9 @@ impl WorkbenchTheme {
             diag_warning: "#cca700".to_string(),
             diag_info: "#3794ff".to_string(),
             diag_hint: "#73c991".to_string(),
-            tok_keyword: "#569cd6".to_string(),
-            tok_control: "#c586c0".to_string(),
-            tok_type: "#4ec9b0".to_string(),
+            tok_keyword: "#f47067".to_string(),
+            tok_control: "#d2a8ff".to_string(),
+            tok_type: "#56d4dd".to_string(),
             tok_function: "#dcdcaa".to_string(),
             tok_macro: "#569cd6".to_string(),
             tok_identifier: "#9cdcfe".to_string(),
@@ -180,14 +180,14 @@ impl WorkbenchTheme {
             tok_string: "#ce9178".to_string(),
             tok_string_escape: "#d7ba7d".to_string(),
             tok_number: "#b5cea8".to_string(),
-            tok_boolean: "#569cd6".to_string(),
-            tok_comment: "#6a9955".to_string(),
-            tok_doc_comment: "#6a9955".to_string(),
-            tok_operator: "#d4d4d4".to_string(),
-            tok_punctuation: "#d4d4d4".to_string(),
+            tok_boolean: "#79c0ff".to_string(),
+            tok_comment: "#768390".to_string(),
+            tok_doc_comment: "#7d8590".to_string(),
+            tok_operator: "#adbac7".to_string(),
+            tok_punctuation: "#8b949e".to_string(),
             tok_tag: "#569cd6".to_string(),
             tok_attribute: "#9cdcfe".to_string(),
-            tok_namespace: "#4ec9b0".to_string(),
+            tok_namespace: "#7ee787".to_string(),
             tok_heading: "#569cd6".to_string(),
             tok_link: "#3794ff".to_string(),
             tok_variable: "#9cdcfe".to_string(),
@@ -343,6 +343,7 @@ impl WorkbenchTheme {
         t.editor.minimap_bg = "#2e3440".to_string();
         t.editor.fg = "#eceff4".to_string();
         t.editor.tok_keyword = "#81a1c1".to_string();
+        t.editor.tok_control = "#c4a1bd".to_string();
         t.editor.tok_string = "#a3be8c".to_string();
         t.editor.tok_type = "#8fbcbb".to_string();
         t.editor.tok_function = "#88c0d0".to_string();
@@ -421,8 +422,8 @@ impl WorkbenchTheme {
         t
     }
 
-    /// Imports a VS Code-format theme JSON file (merging overrides cleanly onto Dark+ or Daylight).
-    pub fn from_vscode_json(json_str: &str) -> Result<Self, String> {
+    /// Imports a standard theme JSON file (merging overrides cleanly onto Dark+ or Daylight).
+    pub fn from_theme_json(json_str: &str) -> Result<Self, String> {
         let val: Value =
             serde_json::from_str(json_str).map_err(|e| format!("Invalid theme JSON: {e}"))?;
         let name = val
@@ -601,7 +602,7 @@ impl ThemeService {
                     };
                     let full = pack_dir.join(rel_path);
                     if let Ok(raw) = std::fs::read_to_string(&full) {
-                        if let Ok(mut parsed) = WorkbenchTheme::from_vscode_json(&raw) {
+                        if let Ok(mut parsed) = WorkbenchTheme::from_theme_json(&raw) {
                             if let Some(id) = t.get("id").and_then(Value::as_str) {
                                 parsed.id = id.to_string();
                             }

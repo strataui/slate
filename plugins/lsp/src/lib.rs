@@ -22,7 +22,7 @@ use strata_editor::{
     LspInstaller, ManagedLspServer, Position,
 };
 use slate_plugin_api::{
-    Capability, PluginManifest, ProblemEntry, ProblemSeverity, StudioPlugin,
+    Capability, ContributedLsp, PluginManifest, ProblemEntry, ProblemSeverity, StudioPlugin,
 };
 
 /// Writes one JSON-RPC 2.0 message using LSP `Content-Length` framing.
@@ -474,6 +474,8 @@ pub struct RegisteredLspServer {
     pub language_id: String,
     pub command: String,
     pub args: Vec<String>,
+    /// Extension-declared install strategy (`managed`, `npm:<pkg>`, `cargo:<crate>`, ...).
+    pub install_method: Option<String>,
 }
 
 /// Generic LSP Manager Plugin coordinating per-language [`LspClient`] connections
@@ -483,6 +485,7 @@ pub struct LspPlugin {
     server_configs: Arc<Mutex<HashMap<String, RegisteredLspServer>>>,
     installer: LspInstaller,
     install_status: Arc<Mutex<HashMap<ManagedLspServer, String>>>,
+    external_status: Arc<Mutex<HashMap<String, String>>>,
 }
 
 impl LspPlugin {
@@ -498,6 +501,16 @@ impl LspPlugin {
         Self::with_installer(LspInstaller::new(app_data_dir))
     }
 
+    /// Creates a new `LspPlugin` caching managed language servers in `cache_dir`.
+    pub fn with_cache_dir(cache_dir: impl Into<std::path::PathBuf>) -> Arc<Self> {
+        Self::with_installer(LspInstaller::new(cache_dir))
+    }
+
+    /// Directory where managed language servers are cached.
+    pub fn cache_dir(&self) -> &std::path::Path {
+        self.installer.app_data_dir()
+    }
+
     /// Creates a new `LspPlugin` with a custom [`LspInstaller`].
     pub fn with_installer(installer: LspInstaller) -> Arc<Self> {
         Arc::new(Self {
@@ -505,6 +518,7 @@ impl LspPlugin {
             server_configs: Arc::new(Mutex::new(HashMap::new())),
             installer,
             install_status: Arc::new(Mutex::new(HashMap::new())),
+            external_status: Arc::new(Mutex::new(HashMap::new())),
         })
     }
 
@@ -580,9 +594,138 @@ impl LspPlugin {
                     language_id: language_id.to_ascii_lowercase(),
                     command: command.to_string(),
                     args,
+                    install_method: None,
                 },
             );
         }
+    }
+
+    /// Shuts down the running client for `language_id` (if any), clears its diagnostics and
+    /// removes its launch configuration. Called when an LSP extension is uninstalled/disabled.
+    pub fn unregister_server_config(&self, language_id: &str) {
+        let key = language_id.to_ascii_lowercase();
+        if let Ok(mut cfgs) = self.server_configs.lock() {
+            cfgs.remove(&key);
+        }
+        let client = self.clients.lock().ok().and_then(|mut m| m.remove(&key));
+        if let Some(c) = client {
+            c.shutdown();
+        }
+    }
+
+    /// Installs (in the background) and enables the language server contributed by an LSP
+    /// extension. Installing the extension is the *only* way a language server becomes active.
+    pub fn install_and_enable_extension_lsp(&self, spec: &ContributedLsp) {
+        let key = spec.language.to_ascii_lowercase();
+        if let Ok(mut cfgs) = self.server_configs.lock() {
+            cfgs.insert(
+                key.clone(),
+                RegisteredLspServer {
+                    language_id: key.clone(),
+                    command: spec.command.clone(),
+                    args: spec.args.clone(),
+                    install_method: spec.install_method.clone(),
+                },
+            );
+        }
+        if let Some(managed) = ManagedLspServer::from_language_id(&key) {
+            if matches!(spec.install_method.as_deref(), None | Some("managed")) {
+                let _ = self.install_server_async(managed);
+                return;
+            }
+        }
+        self.install_external_async(spec);
+    }
+
+    fn external_dir(&self, kind: &str) -> std::path::PathBuf {
+        self.installer.lsp_root().join("extensions").join(kind)
+    }
+
+    /// Resolves an extension-declared server binary: Slate's per-method install dirs, then `$PATH`.
+    pub fn resolve_extension_binary(&self, command: &str) -> Option<std::path::PathBuf> {
+        let candidates = [
+            self.external_dir("npm").join("node_modules").join(".bin"),
+            self.external_dir("cargo").join("bin"),
+            self.external_dir("go").join("bin"),
+            self.external_dir("pip").join("bin"),
+            self.external_dir("dotnet"),
+        ];
+        for dir in candidates {
+            let p = dir.join(command);
+            if p.is_file() {
+                return Some(p);
+            }
+        }
+        let path = std::env::var_os("PATH")?;
+        std::env::split_paths(&path)
+            .map(|d| d.join(command))
+            .find(|p| p.is_file())
+    }
+
+    fn install_external_async(&self, spec: &ContributedLsp) {
+        let Some(method) = spec.install_method.clone() else {
+            return;
+        };
+        if self.resolve_extension_binary(&spec.command).is_some() {
+            return;
+        }
+        let Some((kind, pkg)) = method.split_once(':') else {
+            return;
+        };
+        let (kind, pkg) = (kind.to_string(), pkg.to_string());
+        let dir = self.external_dir(&kind);
+        let status_key = format!("{}:{}", spec.language, spec.command);
+        let status = Arc::clone(&self.external_status);
+        if let Ok(mut st) = status.lock() {
+            st.insert(status_key.clone(), format!("Installing {}...", spec.command));
+        }
+        std::thread::spawn(move || {
+            let _ = std::fs::create_dir_all(&dir);
+            let mut cmd = match kind.as_str() {
+                "npm" => {
+                    let mut c = Command::new("npm");
+                    c.args(["install", "--no-audit", "--no-fund", "--prefix"]).arg(&dir).arg(&pkg);
+                    c
+                }
+                "cargo" => {
+                    let mut c = Command::new("cargo");
+                    c.args(["install", "--locked", "--root"]).arg(&dir).arg(&pkg);
+                    c
+                }
+                "go" => {
+                    let mut c = Command::new("go");
+                    c.args(["install", &format!("{pkg}@latest")]).env("GOBIN", dir.join("bin"));
+                    c
+                }
+                "dotnet" => {
+                    let mut c = Command::new("dotnet");
+                    c.args(["tool", "install", "--tool-path"]).arg(&dir).arg(&pkg);
+                    c
+                }
+                "pip" => {
+                    let mut c = Command::new("python3");
+                    c.args(["-m", "pip", "install", "--prefix"]).arg(&dir).arg(&pkg);
+                    c
+                }
+                _ => return,
+            };
+            let res = cmd.stdout(Stdio::null()).stderr(Stdio::null()).status();
+            if let Ok(mut st) = status.lock() {
+                st.insert(
+                    status_key,
+                    match res {
+                        Ok(s) if s.success() => "Installed".to_string(),
+                        Ok(s) => format!("Failed (exit {s})"),
+                        Err(e) => format!("Failed: {e}"),
+                    },
+                );
+            }
+        });
+    }
+
+    /// Latest background install status for extension-provided servers, keyed `lang:command`.
+    pub fn external_install_status(&self) -> HashMap<String, String> {
+        self.external_status.lock().map(|m| m.clone()).unwrap_or_default()
     }
 
     /// Lists all registered language server specifications.
@@ -603,7 +746,9 @@ impl LspPlugin {
             return Some(existing);
         }
         let spec = self.server_configs.lock().ok()?.get(&key)?.clone();
-        let command = if let Some(managed) = ManagedLspServer::from_language_id(&key) {
+        let managed = ManagedLspServer::from_language_id(&key)
+            .filter(|_| matches!(spec.install_method.as_deref(), None | Some("managed")));
+        let command = if let Some(managed) = managed {
             if let Some(resolved) = self.installer.resolve_binary(managed) {
                 resolved.to_string_lossy().into_owned()
             } else {
@@ -611,7 +756,9 @@ impl LspPlugin {
                 return None;
             }
         } else {
-            spec.command.clone()
+            self.resolve_extension_binary(&spec.command)?
+                .to_string_lossy()
+                .into_owned()
         };
         let arg_refs: Vec<&str> = spec.args.iter().map(String::as_str).collect();
         let client = LspClient::spawn(&key, &command, &arg_refs, root_uri).ok()?;
@@ -752,5 +899,41 @@ while True:
         assert!(hover.markdown.contains("fn main()"));
 
         client.shutdown();
+    }
+}
+
+#[cfg(test)]
+mod extension_lifecycle_tests {
+    use super::*;
+
+    fn plugin() -> Arc<LspPlugin> {
+        let dir = std::env::temp_dir().join(format!("slate-lsp-test-{}", std::process::id()));
+        LspPlugin::with_app_data_dir(dir)
+    }
+
+    #[test]
+    fn fresh_plugin_has_zero_language_servers() {
+        let p = plugin();
+        assert!(p.registered_servers().is_empty());
+        assert!(p.ensure_client_for("rust", "file:///tmp").is_none());
+    }
+
+    #[test]
+    fn extension_install_registers_and_uninstall_unregisters() {
+        let p = plugin();
+        let spec = ContributedLsp {
+            language: "lua".into(),
+            command: "lua-language-server".into(),
+            args: vec![],
+            root_markers: vec![".luarc.json".into()],
+            install_method: None,
+        };
+        p.install_and_enable_extension_lsp(&spec);
+        let servers = p.registered_servers();
+        assert_eq!(servers.len(), 1);
+        assert_eq!(servers[0].language_id, "lua");
+        p.unregister_server_config("lua");
+        assert!(p.registered_servers().is_empty());
+        assert!(p.client_for("lua").is_none());
     }
 }

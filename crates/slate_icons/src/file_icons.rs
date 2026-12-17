@@ -3,7 +3,7 @@
 //! Maps filenames and extensions (`.rs`, `Cargo.toml`, `Cargo.lock`, `.gitignore`, `LICENSE`,
 //! `README.md`, `.go`, `.ts`, `.tsx`, `.js`, `.py`, `.json`, `.toml`, `.yaml`, `.md`, `.html`,
 //! `.css`, `.xml`, `.sh`, `Dockerfile`, `.wasm`, `.slx`, open/closed folders) to crisp,
-//! recognizable multi-color vector icons matching modern VS Code icon themes.
+//! recognizable multi-color vector icons matching modern icon themes.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -58,8 +58,18 @@ pub struct FileIconTheme {
     pub file_extensions: HashMap<String, FileIconSpec>,
     #[serde(default)]
     pub folder_names: HashMap<String, String>,
+    #[serde(default = "default_file_spec")]
     pub default_file: FileIconSpec,
+    #[serde(default = "default_folder_color")]
     pub default_folder_color: String,
+}
+
+fn default_file_spec() -> FileIconSpec {
+    FileIconSpec::file("default", "#9ca3af", "≡")
+}
+
+fn default_folder_color() -> String {
+    "#c09553".to_string()
 }
 
 impl Default for FileIconTheme {
@@ -69,7 +79,7 @@ impl Default for FileIconTheme {
 }
 
 impl FileIconTheme {
-    /// Built-in modern VS Code / Seti-inspired multi-color icon theme.
+    /// Built-in modern / Seti-inspired multi-color icon theme.
     pub fn strata_seti() -> Self {
         let mut file_names = HashMap::new();
         file_names.insert(
@@ -222,7 +232,7 @@ impl FileIconTheme {
         }
     }
 
-    /// Minimal monochrome VS Code icon theme.
+    /// Minimal monochrome icon theme.
     pub fn minimal() -> Self {
         Self {
             id: "minimal".to_string(),
@@ -235,7 +245,7 @@ impl FileIconTheme {
         }
     }
 
-    /// Disabled file icon theme (`None` in VS Code's File Icon Theme picker).
+    /// Disabled file icon theme (`None` in the editor's File Icon Theme picker).
     pub fn none() -> Self {
         Self {
             id: "none".to_string(),
@@ -258,8 +268,34 @@ impl FileIconTheme {
     }
 
     /// Parses a JSON icon theme pack contributed by an extension.
+    ///
+    /// Compact preset packs (`{"id":"minimal","style":"minimal"}`) resolve to the matching
+    /// built-in theme; full packs with explicit icon maps are used as-is.
     pub fn from_json(json_str: &str) -> Result<Self, serde_json::Error> {
-        serde_json::from_str(json_str)
+        let v: serde_json::Value = serde_json::from_str(json_str)?;
+        let parsed: FileIconTheme = serde_json::from_value(v.clone())?;
+        if parsed.file_names.is_empty()
+            && parsed.file_extensions.is_empty()
+            && v.get("default_file").is_none()
+        {
+            let key = v
+                .get("style")
+                .and_then(|s| s.as_str())
+                .unwrap_or(&parsed.id)
+                .to_string();
+            let mut base = Self::from_id(&key);
+            if !parsed.id.is_empty() {
+                base.id = parsed.id;
+            }
+            if !parsed.name.is_empty() {
+                base.name = parsed.name;
+            }
+            for (k, c) in parsed.folder_names {
+                base.folder_names.insert(k, c);
+            }
+            return Ok(base);
+        }
+        Ok(parsed)
     }
 
     /// Resolves the best matching [`FileIconSpec`] for a path or filename.
@@ -346,7 +382,7 @@ pub fn render_file_icon(spec: &FileIconSpec, size_px: f32) -> NodeBlueprint {
         );
     }
 
-    // Vector SVG shapes for recognizable Seti/VS Code file types!
+    // Vector SVG shapes for recognizable Seti/file types!
     if let Some(svg_d) = file_icon_svg_path(&spec.id) {
         return NodeBlueprint::element(
             Tag::Svg,
@@ -375,7 +411,7 @@ pub fn render_file_icon(spec: &FileIconSpec, size_px: f32) -> NodeBlueprint {
         );
     }
 
-    // Compact colored monogram file badge matching VS Code Seti's ultra-legible 16x16 icons.
+    // Compact colored monogram file badge matching Seti's ultra-legible 16x16 icons.
     let font_size = if spec.glyph.chars().count() >= 2 {
         (size_px * 0.56).max(8.0)
     } else {

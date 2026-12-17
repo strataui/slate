@@ -3,7 +3,7 @@
   "displayName": "PHP Language & IntelliSense",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "PHP Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "PHP Language & IntelliSense \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],
@@ -36,16 +36,6 @@
         "path": "./snippets/php.json"
       }
     ],
-    "intellisense": "./intellisense.json",
-    "lsp": {
-      "language": "php",
-      "command": "intelephense",
-      "args": [
-        "--stdio"
-      ],
-      "rootMarkers": [
-        "composer.json"
-      ]
-    }
+    "intellisense": "./intellisense.json"
   }
 }

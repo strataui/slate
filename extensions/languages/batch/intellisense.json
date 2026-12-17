@@ -1,0 +1,53 @@
+{
+  "completions": [
+    {
+      "label": "if",
+      "kind": "keyword"
+    },
+    {
+      "label": "else",
+      "kind": "keyword"
+    },
+    {
+      "label": "for",
+      "kind": "keyword"
+    },
+    {
+      "label": "goto",
+      "kind": "keyword"
+    },
+    {
+      "label": "call",
+      "kind": "keyword"
+    },
+    {
+      "label": "exit",
+      "kind": "keyword"
+    },
+    {
+      "label": "echo",
+      "kind": "keyword"
+    },
+    {
+      "label": "set",
+      "kind": "keyword"
+    },
+    {
+      "label": "setlocal",
+      "kind": "keyword"
+    },
+    {
+      "label": "endlocal",
+      "kind": "keyword"
+    },
+    {
+      "label": "shift",
+      "kind": "keyword"
+    },
+    {
+      "label": "pause",
+      "kind": "keyword"
+    }
+  ],
+  "outlinePatterns": []
+}

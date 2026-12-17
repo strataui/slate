@@ -1,4 +1,4 @@
-//! Unified VS Code-compatible on-disk Extension Catalog & Dynamic Loader.
+//! Unified standard on-disk Extension Catalog & Dynamic Loader.
 //!
 //! Scans `extensions/languages/*/package.json` (plus `~/.slate/extensions/*` and any
 //! runtime hot-installed `.slx` extension directory) and registers every language's:
@@ -111,7 +111,7 @@ pub struct LoadedLanguagePack {
     pub lsp: Option<LspContribution>,
 }
 
-/// Discovered catalog of all on-disk VS Code-format language packs.
+/// Discovered catalog of all on-disk standard language packs.
 #[derive(Default, Clone)]
 pub struct ExtensionCatalog {
     pub languages: Vec<LoadedLanguagePack>,
@@ -169,10 +169,17 @@ impl ExtensionCatalog {
         Self::discover_from_dirs(&dirs)
     }
 
-    /// Scans all provided directories for VS Code `package.json` language packs.
+    /// Scans all provided directories for `package.json` language packs.
     pub fn discover_from_dirs(dirs: &[PathBuf]) -> Self {
         let mut catalog = Self::default();
         let mut seen_lang_ids: HashMap<String, usize> = HashMap::new();
+
+        // Base layer: every built-in language embedded in the binary.
+        for pack in Self::load_embedded() {
+            let id = pack.config.id.as_str().to_string();
+            seen_lang_ids.insert(id, catalog.languages.len());
+            catalog.languages.push(pack);
+        }
 
         for dir in dirs {
             let Ok(entries) = std::fs::read_dir(dir) else {
@@ -215,9 +222,46 @@ impl ExtensionCatalog {
         catalog
     }
 
-    /// Loads one VS Code-format language extension folder containing `package.json`.
+    /// Loads one standard language extension folder containing `package.json`.
     pub fn load_extension_dir(ext_dir: &Path) -> Result<Vec<LoadedLanguagePack>, String> {
-        let pkg_raw = std::fs::read_to_string(ext_dir.join("package.json"))
+        let read = |rel: &str| -> Result<String, String> {
+            std::fs::read_to_string(ext_dir.join(rel)).map_err(|e| e.to_string())
+        };
+        Self::load_extension_with(ext_dir, &read)
+    }
+
+    /// Loads every language pack embedded into the Slate binary (zero on-disk dependencies).
+    pub fn load_embedded() -> Vec<LoadedLanguagePack> {
+        let mut by_pack: std::collections::BTreeMap<&str, HashMap<String, &'static [u8]>> =
+            std::collections::BTreeMap::new();
+        for (pack, rel, bytes) in crate::embedded::EMBEDDED_FILES {
+            by_pack
+                .entry(pack)
+                .or_default()
+                .insert((*rel).to_string(), bytes);
+        }
+        let mut out = Vec::new();
+        for (pack, files) in by_pack {
+            let read = |rel: &str| -> Result<String, String> {
+                let key = rel.trim_start_matches("./");
+                files
+                    .get(key)
+                    .map(|b| String::from_utf8_lossy(b).into_owned())
+                    .ok_or_else(|| format!("embedded file not found: {key}"))
+            };
+            let dir = PathBuf::from(format!("<embedded>/{pack}"));
+            if let Ok(packs) = Self::load_extension_with(&dir, &read) {
+                out.extend(packs);
+            }
+        }
+        out
+    }
+
+    fn load_extension_with(
+        ext_dir: &Path,
+        read: &dyn Fn(&str) -> Result<String, String>,
+    ) -> Result<Vec<LoadedLanguagePack>, String> {
+        let pkg_raw = read("package.json")
             .map_err(|e| format!("Failed reading package.json: {e}"))?;
         let manifest: PackageManifest = serde_json::from_str(&pkg_raw)
             .map_err(|e| format!("Invalid package.json: {e}"))?;
@@ -228,8 +272,7 @@ impl ExtensionCatalog {
 
         // Load shared IntelliSense pack (if declared)
         let shared_intellisense = if let Some(is_rel) = &manifest.contributes.intellisense {
-            let is_path = ext_dir.join(is_rel);
-            match std::fs::read_to_string(&is_path) {
+            match read(is_rel) {
                 Ok(raw) => Arc::new(IntelliSensePack::from_json(&raw)?),
                 Err(_) => Arc::new(IntelliSensePack::default()),
             }
@@ -240,8 +283,7 @@ impl ExtensionCatalog {
         // Compile grammars keyed by language id
         let mut grammars_by_lang: HashMap<String, Arc<CompiledTmGrammar>> = HashMap::new();
         for g in &manifest.contributes.grammars {
-            let g_path = ext_dir.join(&g.path);
-            let raw = std::fs::read_to_string(&g_path)
+            let raw = read(&g.path)
                 .map_err(|e| format!("Failed reading grammar {}: {e}", g.path))?;
             let compiled = Arc::new(CompiledTmGrammar::from_json(&raw)?);
             grammars_by_lang.insert(g.language.to_ascii_lowercase(), compiled);
@@ -250,8 +292,7 @@ impl ExtensionCatalog {
         // Load snippets keyed by language id
         let mut snippets_by_lang: HashMap<String, Vec<SnippetDefinition>> = HashMap::new();
         for s in &manifest.contributes.snippets {
-            let s_path = ext_dir.join(&s.path);
-            if let Ok(raw) = std::fs::read_to_string(&s_path) {
+            if let Ok(raw) = read(&s.path) {
                 if let Ok(parsed) = parse_snippets_json(&raw) {
                     snippets_by_lang
                         .entry(s.language.to_ascii_lowercase())
@@ -280,8 +321,7 @@ impl ExtensionCatalog {
                 .unwrap_or_else(|| lang.id.clone());
 
             let (config, indent_folding) = if let Some(cfg_rel) = &lang.configuration {
-                let cfg_path = ext_dir.join(cfg_rel);
-                let raw = std::fs::read_to_string(&cfg_path)
+                let raw = read(cfg_rel)
                     .map_err(|e| format!("Failed reading {}: {e}", cfg_rel))?;
                 parse_language_configuration(
                     &raw,

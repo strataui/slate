@@ -12,8 +12,11 @@ use slate_plugin_api::{
 use slate_workbench::{WorkbenchState, WorkbenchTheme};
 
 use crate::declarative::DeclarativeSyntaxProvider;
-use crate::slx::SlxPackage;
+use crate::lua_runtime::LuaPluginInstance;
+use crate::slx::{SlxPackage, NATIVE_BLOCKED_PREFIX};
 use crate::wasm_runtime::{WasmPluginInstance, WasmSyntaxProvider, DEFAULT_FUEL_PER_CALL};
+
+const PACKAGE_FILE: &str = "package.slx";
 
 /// Record of an installed `.slx` extension managed by [`PluginHost`].
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -25,6 +28,9 @@ pub struct InstalledExtensionRecord {
     pub lifecycle: PluginLifecycle,
 }
 
+/// Callback fired after an extension is installed (`true`) or uninstalled (`false`).
+pub type LifecycleHook = Arc<dyn Fn(&InstalledExtensionRecord, bool) + Send + Sync>;
+
 /// Manages the lifecycle of dynamic `.slx` extensions (declarative themes, declarative languages,
 /// and fuel-limited sandboxed WebAssembly plugins) with zero-leak [`DisposableBag`] cleanup.
 #[derive(Clone)]
@@ -33,6 +39,7 @@ pub struct PluginHost {
     records: Arc<RwLock<BTreeMap<String, InstalledExtensionRecord>>>,
     disposables: Arc<RwLock<BTreeMap<String, DisposableBag>>>,
     wasm_instances: Arc<RwLock<BTreeMap<String, Arc<WasmPluginInstance>>>>,
+    lifecycle_hooks: Arc<RwLock<Vec<LifecycleHook>>>,
 }
 
 impl PluginHost {
@@ -42,7 +49,47 @@ impl PluginHost {
             records: Arc::new(RwLock::new(BTreeMap::new())),
             disposables: Arc::new(RwLock::new(BTreeMap::new())),
             wasm_instances: Arc::new(RwLock::new(BTreeMap::new())),
+            lifecycle_hooks: Arc::new(RwLock::new(Vec::new())),
         }
+    }
+
+    /// Registers a callback fired after every install (`true`) and uninstall (`false`).
+    /// Used to bind extension contributions (e.g. language servers) to their runtimes.
+    pub fn on_lifecycle(&self, hook: LifecycleHook) {
+        if let Ok(mut hooks) = self.lifecycle_hooks.write() {
+            hooks.push(hook);
+        }
+    }
+
+    fn fire_lifecycle(&self, rec: &InstalledExtensionRecord, installed: bool) {
+        let hooks: Vec<LifecycleHook> = self
+            .lifecycle_hooks
+            .read()
+            .map(|h| h.clone())
+            .unwrap_or_default();
+        for h in hooks {
+            h(rec, installed);
+        }
+    }
+
+    /// Re-activates every extension previously installed into `extensions_dir`
+    /// (each install keeps its verified `.slx` as `package.slx`). Returns how many were restored.
+    pub fn load_installed_from_disk(&self, wb: &mut WorkbenchState) -> usize {
+        let Ok(rd) = std::fs::read_dir(&self.extensions_dir) else {
+            return 0;
+        };
+        let mut dirs: Vec<PathBuf> = rd.flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect();
+        dirs.sort();
+        let mut restored = 0;
+        for dir in dirs {
+            let Ok(bytes) = std::fs::read(dir.join(PACKAGE_FILE)) else {
+                continue;
+            };
+            if self.install_slx_bytes(&bytes, None, None, wb).is_ok() {
+                restored += 1;
+            }
+        }
+        restored
     }
 
     pub fn extensions_dir(&self) -> &Path {
@@ -58,7 +105,21 @@ impl PluginHost {
         public_key_b64: Option<&str>,
         wb: &mut WorkbenchState,
     ) -> Result<InstalledExtensionRecord, String> {
-        let pkg = SlxPackage::from_bytes(slx_bytes)?;
+        let pkg = match SlxPackage::from_bytes(slx_bytes) {
+            Ok(p) => p,
+            Err(e) => {
+                if let Some(msg) = e.strip_prefix(NATIVE_BLOCKED_PREFIX) {
+                    wb.notify(
+                        slate_plugin_api::NotificationLevel::Warning,
+                        "Extension blocked: native code is not allowed",
+                        Some(msg.to_string()),
+                        "Plugin Host",
+                    );
+                    return Err(msg.to_string());
+                }
+                return Err(e);
+            }
+        };
 
         if let Some(exp) = expected_sha256 {
             if !pkg.sha256.eq_ignore_ascii_case(exp.trim()) {
@@ -86,6 +147,7 @@ impl PluginHost {
         );
         let install_dir = self.extensions_dir.join(safe_dir_name);
         pkg.extract_to(&install_dir)?;
+        let _ = std::fs::write(install_dir.join(PACKAGE_FILE), slx_bytes);
 
         let mut bag = DisposableBag::new(&ext_id);
 
@@ -96,11 +158,20 @@ impl PluginHost {
             };
             let json_str = std::str::from_utf8(raw)
                 .map_err(|e| format!("Theme '{}' not UTF-8: {e}", th_contrib.path))?;
-            let mut theme = WorkbenchTheme::from_vscode_json(json_str)?;
+            let mut theme = WorkbenchTheme::from_theme_json(json_str)?;
             theme.id = th_contrib.id.clone();
             theme.name = th_contrib.label.clone();
             wb.themes.register_theme(theme);
             bag.theme_ids.push(th_contrib.id.clone());
+        }
+
+        // 1b. Activate contributed file icon themes.
+        for ic in &pkg.manifest.contributes.icon_themes {
+            let Some(raw) = pkg.files.get(&ic.path) else { continue };
+            let json_str = std::str::from_utf8(raw)
+                .map_err(|e| format!("Icon theme '{}' not UTF-8: {e}", ic.path))?;
+            wb.icon_theme = slate_icons::FileIconTheme::from_json(json_str)
+                .map_err(|e| format!("Invalid icon theme '{}': {e}", ic.path))?;
         }
 
         // 2. Instantiate WASM plugin if runtime == Wasm.
@@ -122,6 +193,21 @@ impl PluginHost {
                 let plugin_obj: Arc<dyn StudioPlugin> = inst.clone();
                 wb.register_plugin(plugin_obj);
                 Some(inst)
+            } else if pkg.manifest.runtime == RuntimeKind::Lua {
+                let entry = pkg.manifest.entry.as_deref().unwrap_or("main.lua");
+                let src = pkg
+                    .files
+                    .get(entry)
+                    .and_then(|b| std::str::from_utf8(b).ok())
+                    .ok_or_else(|| format!("Lua extension missing entry script '{entry}'"))?;
+                let inst = Arc::new(LuaPluginInstance::new(
+                    pkg.manifest.clone(),
+                    src,
+                    Arc::clone(&wb.workspace_fs),
+                )?);
+                let plugin_obj: Arc<dyn StudioPlugin> = inst;
+                wb.register_plugin(plugin_obj);
+                None
             } else {
                 // Declarative-only pack still registers a lightweight manifest plugin so commands/settings show cleanly.
                 let decl = Arc::new(DeclarativePackPlugin {
@@ -197,6 +283,7 @@ impl PluginHost {
             bags.insert(ext_id.clone(), bag);
         }
 
+        self.fire_lifecycle(&record, true);
         wb.log_output(
             "Plugin Host",
             &format!(
@@ -228,9 +315,11 @@ impl PluginHost {
             wasm_map.remove(ext_id);
         }
 
+        let mut removed_rec: Option<InstalledExtensionRecord> = None;
         let removed = if let Ok(mut recs) = self.records.write() {
             if let Some(rec) = recs.remove(ext_id) {
                 let _ = std::fs::remove_dir_all(&rec.install_dir);
+                removed_rec = Some(rec);
                 true
             } else {
                 false
@@ -239,6 +328,12 @@ impl PluginHost {
             false
         };
 
+        if let Some(rec) = removed_rec {
+            if !rec.manifest.contributes.icon_themes.is_empty() {
+                wb.icon_theme = slate_icons::FileIconTheme::strata_seti();
+            }
+            self.fire_lifecycle(&rec, false);
+        }
         if removed {
             wb.log_output("Plugin Host", &format!("Uninstalled extension {ext_id}"));
         }

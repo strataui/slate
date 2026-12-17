@@ -1,6 +1,6 @@
-//! Standard VS Code `language-configuration.json` parser -> [`strata_editor::LanguageConfig`].
+//! Standard `language-configuration.json` parser -> [`strata_editor::LanguageConfig`].
 //!
-//! Supports standard VS Code fields:
+//! Supports standard fields:
 //! - `comments.lineComment`, `comments.blockComment`
 //! - `brackets`
 //! - `autoClosingPairs` (both `["(", ")"]` arrays and `{"open": "(", "close": ")"}` objects)
@@ -16,30 +16,30 @@ use strata_editor::{LanguageConfig, LanguageId};
 
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct VsCodeCommentsConfig {
+pub struct LangCommentsConfig {
     pub line_comment: Option<String>,
     pub block_comment: Option<[String; 2]>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct VsCodeFoldingMarkers {
+pub struct LangFoldingMarkers {
     pub start: Option<String>,
     pub end: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct VsCodeFoldingConfig {
+pub struct LangFoldingConfig {
     pub off_side: Option<bool>,
-    pub markers: Option<VsCodeFoldingMarkers>,
+    pub markers: Option<LangFoldingMarkers>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct VsCodeLanguageConfiguration {
+pub struct LangLanguageConfiguration {
     #[serde(default)]
-    pub comments: Option<VsCodeCommentsConfig>,
+    pub comments: Option<LangCommentsConfig>,
     #[serde(default)]
     pub brackets: Vec<[String; 2]>,
     #[serde(default)]
@@ -47,14 +47,14 @@ pub struct VsCodeLanguageConfiguration {
     #[serde(default)]
     pub surrounding_pairs: Vec<Value>,
     #[serde(default)]
-    pub folding: Option<VsCodeFoldingConfig>,
+    pub folding: Option<LangFoldingConfig>,
     #[serde(default)]
     pub word_pattern: Option<String>,
     #[serde(default)]
     pub indent_size: Option<usize>,
 }
 
-/// Strips `//` and `/* ... */` comments from JSONC files so real third-party VS Code
+/// Strips `//` and `/* ... */` comments from JSONC files so real third-party the editor
 /// `language-configuration.json` files (which frequently contain comments) parse cleanly.
 pub fn strip_jsonc_comments(input: &str) -> String {
     let mut out = String::with_capacity(input.len());
@@ -123,7 +123,7 @@ fn parse_char_pair(val: &Value) -> Option<(char, char)> {
     None
 }
 
-/// Parses a VS Code `language-configuration.json` file into a [`strata_editor::LanguageConfig`]
+/// Parses a `language-configuration.json` file into a [`strata_editor::LanguageConfig`]
 /// and returns `(LanguageConfig, indent_folding)`.
 pub fn parse_language_configuration(
     raw_json: &str,
@@ -133,7 +133,7 @@ pub fn parse_language_configuration(
     filenames: Vec<String>,
 ) -> Result<(LanguageConfig, bool), String> {
     let cleaned = strip_jsonc_comments(raw_json);
-    let parsed: VsCodeLanguageConfiguration =
+    let parsed: LangLanguageConfiguration =
         serde_json::from_str(&cleaned).map_err(|e| format!("Invalid language-configuration.json: {e}"))?;
 
     let mut cfg = LanguageConfig::plaintext();

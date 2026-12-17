@@ -1,0 +1,95 @@
+{
+  "name": "R",
+  "scopeName": "source.r",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "keyword.operator.r",
+      "match": "<-|->|%[^%\\s]*%|\\|>"
+    },
+    {
+      "name": "keyword.control.r",
+      "match": "\\b(?:if|else|for|while|repeat|break|next|return|function|switch|tryCatch|stop|warning)\\b"
+    },
+    {
+      "name": "keyword.other.r",
+      "match": "\\b(?:library|require|source|function|in)\\b"
+    },
+    {
+      "name": "constant.language.boolean.r",
+      "match": "(?<![\\w$])(?:TRUE|FALSE|NULL|NA|NA_integer_|NA_real_|NA_character_|Inf|NaN)(?![\\w])"
+    },
+    {
+      "name": "support.type.r",
+      "match": "\\b(?:numeric|character|logical|integer|complex|list|data\\.frame|matrix|factor|vector)\\b"
+    },
+    {
+      "name": "entity.name.function.r",
+      "match": "\\b[a-zA-Z_][\\w]*(?=\\s*\\()"
+    },
+    {
+      "name": "entity.name.type.r",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.r",
+      "match": "=>|->|::|&&|\\|\\||==|!=|<=|>=|[-+*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.r",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.r",
+          "match": "\\#.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.r",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.r",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.r",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.r",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.r",
+          "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
+        }
+      ]
+    }
+  }
+}

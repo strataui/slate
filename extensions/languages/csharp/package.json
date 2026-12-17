@@ -3,7 +3,7 @@
   "displayName": "C# Language & IntelliSense",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "C# Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "C# Language & IntelliSense \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],
@@ -36,17 +36,6 @@
         "path": "./snippets/csharp.json"
       }
     ],
-    "intellisense": "./intellisense.json",
-    "lsp": {
-      "language": "csharp",
-      "command": "omnisharp",
-      "args": [
-        "-lsp"
-      ],
-      "rootMarkers": [
-        ".sln",
-        ".csproj"
-      ]
-    }
+    "intellisense": "./intellisense.json"
   }
 }

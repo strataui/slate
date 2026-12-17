@@ -3,7 +3,7 @@
   "displayName": "C / C++ Language & IntelliSense",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "C / C++ Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "C / C++ Language & IntelliSense \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],
@@ -59,26 +59,6 @@
         "path": "./snippets/cpp.json"
       }
     ],
-    "intellisense": "./intellisense.json",
-    "lsp": {
-      "language": "cpp",
-      "command": "clangd",
-      "args": [],
-      "rootMarkers": [
-        "compile_commands.json",
-        "CMakeLists.txt"
-      ]
-    },
-    "lspServers": [
-      {
-        "language": "c",
-        "command": "clangd",
-        "args": [],
-        "rootMarkers": [
-          "compile_commands.json",
-          "Makefile"
-        ]
-      }
-    ]
+    "intellisense": "./intellisense.json"
   }
 }

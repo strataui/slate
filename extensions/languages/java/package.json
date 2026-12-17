@@ -3,7 +3,7 @@
   "displayName": "Java Language & IntelliSense",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "Java Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "Java Language & IntelliSense \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],
@@ -35,15 +35,6 @@
         "path": "./snippets/java.json"
       }
     ],
-    "intellisense": "./intellisense.json",
-    "lsp": {
-      "language": "java",
-      "command": "jdtls",
-      "args": [],
-      "rootMarkers": [
-        "pom.xml",
-        "build.gradle"
-      ]
-    }
+    "intellisense": "./intellisense.json"
   }
 }

@@ -1,0 +1,16 @@
+{
+  "name": "Obsidian Dark",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#101218",
+    "editor.foreground": "#e4e4e7",
+    "titleBar.activeBackground": "#0b0d12",
+    "sideBar.background": "#0e1016",
+    "activityBar.background": "#0b0d12",
+    "panel.background": "#0e1016",
+    "statusBar.background": "#0078d4",
+    "statusBar.foreground": "#ffffff",
+    "list.activeSelectionBackground": "#1d4ed8",
+    "focusBorder": "#3b82f6"
+  }
+}

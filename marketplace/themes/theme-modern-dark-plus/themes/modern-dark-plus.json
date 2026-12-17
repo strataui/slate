@@ -1,0 +1,16 @@
+{
+  "name": "Dark Modern",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#1f1f1f",
+    "editor.foreground": "#cccccc",
+    "titleBar.activeBackground": "#181818",
+    "sideBar.background": "#181818",
+    "activityBar.background": "#181818",
+    "panel.background": "#181818",
+    "statusBar.background": "#181818",
+    "statusBar.foreground": "#cccccc",
+    "list.activeSelectionBackground": "#04395e",
+    "focusBorder": "#0078d4"
+  }
+}

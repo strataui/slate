@@ -17,6 +17,9 @@ use slate_plugin_api::{PluginManifest, RuntimeKind};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
+/// Error prefix marking a blocked native-code extension (surfaced as a warning toast).
+pub const NATIVE_BLOCKED_PREFIX: &str = "NATIVE_CODE_BLOCKED: ";
+
 const MAX_ENTRY_BYTES: usize = 32 * 1024 * 1024;
 const MAX_ENTRIES: usize = 512;
 
@@ -70,11 +73,32 @@ impl SlxPackage {
         let manifest_bytes = files
             .get("manifest.json")
             .ok_or_else(|| ".slx bundle is missing required manifest.json".to_string())?;
+
+        // Hard security rule: never load native/Rust code. Reject before parsing further.
+        let declared_runtime = serde_json::from_slice::<serde_json::Value>(manifest_bytes)
+            .ok()
+            .and_then(|v| v.get("runtime").and_then(|r| r.as_str()).map(str::to_string));
+        if let Some(w) = slate_plugin_api::native_injection_warning(
+            declared_runtime.as_deref(),
+            files.keys().map(String::as_str),
+        ) {
+            return Err(format!("{NATIVE_BLOCKED_PREFIX}{w}"));
+        }
         let manifest: PluginManifest = serde_json::from_slice(manifest_bytes)
             .map_err(|e| format!("Invalid manifest.json: {e}"))?;
 
         if manifest.id.trim().is_empty() || !manifest.id.contains('.') {
             return Err("manifest.json id must be in 'publisher.name' format".to_string());
+        }
+
+        if manifest.runtime == RuntimeKind::Lua {
+            let entry_path = manifest.entry.as_deref().unwrap_or("main.lua");
+            let src = files
+                .get(entry_path)
+                .ok_or_else(|| format!("Lua extension missing entry script '{entry_path}'"))?;
+            if std::str::from_utf8(src).is_err() {
+                return Err(format!("Entry '{entry_path}' is not valid UTF-8 Lua source"));
+            }
         }
 
         if manifest.runtime == RuntimeKind::Wasm {

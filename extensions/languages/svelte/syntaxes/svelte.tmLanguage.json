@@ -1,0 +1,92 @@
+{
+  "name": "Svelte",
+  "scopeName": "source.svelte",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "entity.name.tag.svelte",
+      "match": "</?[A-Za-z][A-Za-z0-9\\-:.]*"
+    },
+    {
+      "name": "punctuation.svelte",
+      "match": "/?>"
+    },
+    {
+      "name": "entity.other.attribute-name.svelte",
+      "match": "[@:#a-zA-Z_][\\w\\-:.]*(?==)"
+    },
+    {
+      "name": "keyword.control.svelte",
+      "match": "\\{[#:/@](?:if|else|each|await|then|catch|key|const|debug|html|render|snippet)\\b|\\b(?:v-[a-z\\-]+)"
+    },
+    {
+      "name": "entity.name.function.svelte",
+      "match": "\\b[a-zA-Z_][\\w]*(?=\\s*\\()"
+    },
+    {
+      "name": "entity.name.type.svelte",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.svelte",
+      "match": "=>|->|::|&&|\\|\\||==|!=|<=|>=|[-+*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.svelte",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.svelte",
+          "begin": "<!\\-\\-",
+          "end": "\\-\\->"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.svelte",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.svelte",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.svelte",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.svelte",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.svelte",
+          "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
+        }
+      ]
+    }
+  }
+}

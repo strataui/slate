@@ -1,7 +1,7 @@
 //! Explorer Bottom Drawers Plugin (`strata.outline-deps`):
 //! - `OUTLINE` (`explorer.outline`): live document symbol tree (functions, structs, enums, traits, impls, classes)
 //! - `RUST DEPENDENCIES` (`explorer.dependencies`): parses workspace `Cargo.toml` crates & versions
-//!   matching the exact VS Code Rust Explorer layout!
+//!   matching the exact Rust Explorer layout!
 
 use std::sync::{Arc, RwLock};
 

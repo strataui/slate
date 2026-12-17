@@ -670,7 +670,7 @@ impl BuiltinLanguagesPlugin {
             );
         }
 
-        // Overlay ALL on-disk VS Code-format language extensions (`extensions/languages/*/package.json`
+        // Overlay ALL on-disk standard language extensions (`extensions/languages/*/package.json`
         // + `~/.slate/extensions/*`) via `slate_grammar::ExtensionCatalog` so 31+ languages
         // (and any user-dropped `.tmLanguage.json` pack) register automatically with TextMate
         // highlighting, `language-configuration.json`, snippets, IntelliSense, outline symbols,
@@ -807,7 +807,7 @@ impl StudioPlugin for BuiltinLanguagesPlugin {
         let mut m = PluginManifest::builtin(
             "strata.languages",
             "Slate Language & IntelliSense Pack (31+ Languages)",
-            "Unified VS Code-format TextMate grammars, language-configuration.json, snippets, IntelliSense, outline symbols, and auto-LSP specs across 31+ languages.",
+            "Unified standard TextMate grammars, language-configuration.json, snippets, IntelliSense, outline symbols, and auto-LSP specs across 31+ languages.",
         );
         m.capabilities = vec![
             Capability::LanguageProvider,

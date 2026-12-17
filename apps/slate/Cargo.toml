@@ -4,7 +4,7 @@ version = "0.1.0"
 edition.workspace = true
 license.workspace = true
 publish = false
-description = "Slate: Modular VS Code-class IDE built on the raw Slate microkernel and dynamic plugin host."
+description = "Slate: Modular native IDE built on the raw Slate microkernel and dynamic plugin host."
 
 [[bin]]
 name = "slate"
@@ -23,7 +23,6 @@ slate-plugin-outline-timeline.workspace = true
 slate-plugin-languages.workspace = true
 slate-plugin-lsp.workspace = true
 slate-plugin-debug.workspace = true
-slate-plugin-remote.workspace = true
 slate-plugin-marketplace.workspace = true
 strata-dom.workspace = true
 strata-ui.workspace = true

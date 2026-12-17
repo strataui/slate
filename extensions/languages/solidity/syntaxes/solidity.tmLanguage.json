@@ -1,0 +1,100 @@
+{
+  "name": "Solidity",
+  "scopeName": "source.solidity",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "meta.decorator.solidity",
+      "match": "@@?[A-Za-z_][\\w.]*"
+    },
+    {
+      "name": "keyword.control.solidity",
+      "match": "\\b(?:if|else|for|while|do|break|continue|return|try|catch|throw|revert|require|assert|emit)\\b"
+    },
+    {
+      "name": "keyword.other.solidity",
+      "match": "\\b(?:pragma|import|contract|interface|library|abstract|function|modifier|event|error|struct|enum|constructor|fallback|receive|public|private|internal|external|pure|view|payable|virtual|override|immutable|constant|memory|storage|calldata|using|is|mapping|returns|new|delete)\\b"
+    },
+    {
+      "name": "constant.language.boolean.solidity",
+      "match": "(?<![\\w$])(?:true|false)(?![\\w])"
+    },
+    {
+      "name": "support.type.solidity",
+      "match": "\\b(?:address|bool|string|bytes|int|uint|int256|uint256|uint8|bytes32|mapping)\\b"
+    },
+    {
+      "name": "entity.name.function.solidity",
+      "match": "\\b[a-zA-Z_][\\w]*(?=\\s*\\()"
+    },
+    {
+      "name": "entity.name.type.solidity",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.solidity",
+      "match": "=>|->|::|&&|\\|\\||==|!=|<=|>=|[-+*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.solidity",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.solidity",
+          "begin": "/\\*",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.line.solidity",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.solidity",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.solidity",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.solidity",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.solidity",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.solidity",
+          "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
+        }
+      ]
+    }
+  }
+}

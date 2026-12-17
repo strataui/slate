@@ -112,6 +112,51 @@ pub enum PluginViewNode {
         #[serde(default)]
         submit_command: Option<String>,
     },
+    SearchInput {
+        id: String,
+        placeholder: String,
+        value: String,
+        #[serde(default)]
+        filter_active: bool,
+        #[serde(default)]
+        change_command: Option<String>,
+        #[serde(default)]
+        submit_command: Option<String>,
+        #[serde(default)]
+        clear_command: Option<String>,
+        #[serde(default)]
+        filter_command: Option<String>,
+    },
+    ExtensionCard {
+        id: String,
+        name: String,
+        description: String,
+        publisher: String,
+        #[serde(default)]
+        verified: bool,
+        #[serde(default)]
+        meta: Option<String>,
+        #[serde(default)]
+        downloads: Option<String>,
+        #[serde(default)]
+        icon_monogram: Option<String>,
+        #[serde(default)]
+        icon_codicon: Option<String>,
+        #[serde(default)]
+        icon_bg: Option<String>,
+        #[serde(default)]
+        installed: bool,
+        #[serde(default)]
+        click_command: Option<String>,
+        #[serde(default)]
+        click_args: Value,
+        #[serde(default)]
+        action_command: Option<String>,
+        #[serde(default)]
+        action_args: Value,
+        #[serde(default)]
+        action_tooltip: Option<String>,
+    },
     Badge {
         text: String,
         #[serde(default)]

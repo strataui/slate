@@ -1,0 +1,26 @@
+{
+  "id": "slate.theme-modern-dark-plus",
+  "name": "Dark Modern",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "Dark Modern color theme for Slate.",
+  "categories": [
+    "Themes"
+  ],
+  "runtime": "declarative",
+  "capabilities": [
+    "themes"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "modern-dark-plus",
+        "label": "Dark Modern",
+        "path": "themes/modern-dark-plus.json"
+      }
+    ]
+  }
+}

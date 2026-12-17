@@ -1,0 +1,92 @@
+{
+  "name": "Vue",
+  "scopeName": "source.vue",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "entity.name.tag.vue",
+      "match": "</?[A-Za-z][A-Za-z0-9\\-:.]*"
+    },
+    {
+      "name": "punctuation.vue",
+      "match": "/?>"
+    },
+    {
+      "name": "entity.other.attribute-name.vue",
+      "match": "[@:#a-zA-Z_][\\w\\-:.]*(?==)"
+    },
+    {
+      "name": "keyword.control.vue",
+      "match": "\\{[#:/@](?:v\\-if|v\\-else|v\\-else\\-if|v\\-for|v\\-show|v\\-model|v\\-bind|v\\-on|v\\-slot|template|script|style|setup)\\b|\\b(?:v-[a-z\\-]+)"
+    },
+    {
+      "name": "entity.name.function.vue",
+      "match": "\\b[a-zA-Z_][\\w]*(?=\\s*\\()"
+    },
+    {
+      "name": "entity.name.type.vue",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.vue",
+      "match": "=>|->|::|&&|\\|\\||==|!=|<=|>=|[-+*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.vue",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.vue",
+          "begin": "<!\\-\\-",
+          "end": "\\-\\->"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.vue",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.vue",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.vue",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.vue",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.vue",
+          "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
+        }
+      ]
+    }
+  }
+}

@@ -3,7 +3,7 @@
   "displayName": "INI & Dotenv Configuration Language",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "INI & Dotenv Configuration Language — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "INI & Dotenv Configuration Language \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],

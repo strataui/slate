@@ -1,7 +1,7 @@
-//! Pure-Rust VS Code TextMate (`.tmLanguage.json`) State-Stack Tokenizer.
+//! Pure-Rust TextMate (`.tmLanguage.json`) State-Stack Tokenizer.
 //!
 //! Features:
-//! - Compiles standard VS Code `.tmLanguage.json` (`patterns`, `repository`, `#include`, `$self`,
+//! - Compiles standard `.tmLanguage.json` (`patterns`, `repository`, `#include`, `$self`,
 //!   `match`, `captures`, `begin`/`end`, `beginCaptures`, `endCaptures`, `name`, `contentName`).
 //! - Hybrid regex engine: uses linear-time `regex::Regex` first for microsecond throughput,
 //!   automatically falling back to `fancy_regex::Regex` whenever a third-party grammar uses
@@ -21,7 +21,7 @@ use strata_editor::{
 
 use crate::scope_map::scope_to_token_type;
 
-/// Raw deserialized VS Code `.tmLanguage.json` root grammar.
+/// Raw deserialized `.tmLanguage.json` root grammar.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TmGrammar {
@@ -553,7 +553,7 @@ fn emit_match_tokens(
     }
 }
 
-/// Stateful per-buffer [`SyntaxProvider`] powered by a compiled VS Code `.tmLanguage.json`.
+/// Stateful per-buffer [`SyntaxProvider`] powered by a compiled `.tmLanguage.json`.
 ///
 /// Caches the TextMate entry rule stack at the start of every line so editing line `N`
 /// incrementally converges in $O(\Delta)$ lines and scrolling/rendering is $O(\text{visible lines})$.
@@ -562,7 +562,6 @@ pub struct TmSyntaxProvider {
     language_id: LanguageId,
     grammar: Arc<CompiledTmGrammar>,
     indent_folding: bool,
-    validate_json: bool,
     entry_stacks: Vec<Vec<usize>>,
 }
 
@@ -572,12 +571,10 @@ impl TmSyntaxProvider {
         grammar: Arc<CompiledTmGrammar>,
         indent_folding: bool,
     ) -> Self {
-        let validate_json = language_id.as_str() == "json";
         Self {
             language_id,
             grammar,
             indent_folding,
-            validate_json,
             entry_stacks: Vec::new(),
         }
     }
@@ -712,22 +709,7 @@ impl SyntaxProvider for TmSyntaxProvider {
     }
 
     fn syntax_diagnostics(&self, buffer: &LineBuffer) -> Vec<SyntaxDiagnostic> {
-        if self.validate_json {
-            let full = buffer.to_string();
-            if full.trim().is_empty() {
-                return Vec::new();
-            }
-            if let Err(err) = serde_json::from_str::<serde_json::Value>(&full) {
-                let line = err.line().saturating_sub(1);
-                let col = err.column().saturating_sub(1);
-                return vec![SyntaxDiagnostic {
-                    start: Position::new(line, col),
-                    end: Position::new(line, col + 1),
-                    message: format!("JSON syntax error: {err}"),
-                    is_warning: false,
-                }];
-            }
-        }
-        Vec::new()
+        // Built-in LSP-free validator: delimiters, strings, JSON/TOML/YAML/XML/HTML, Python.
+        crate::validator::validate(self.language_id.as_str(), &buffer.to_string())
     }
 }

@@ -1,0 +1,99 @@
+{
+  "name": "Elixir",
+  "scopeName": "source.elixir",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "constant.other.symbol.elixir",
+      "match": ":[A-Za-z_][\\w?!]*"
+    },
+    {
+      "name": "meta.attribute.elixir",
+      "match": "@[a-z_]\\w*"
+    },
+    {
+      "name": "keyword.control.elixir",
+      "match": "\\b(?:if|else|unless|case|cond|with|for|receive|try|catch|rescue|after|raise|throw)\\b"
+    },
+    {
+      "name": "keyword.other.elixir",
+      "match": "\\b(?:def|defp|defmodule|defmacro|defmacrop|defstruct|defprotocol|defimpl|defdelegate|defguard|defexception|do|end|fn|import|require|use|alias|quote|unquote|when|in|and|or|not)\\b"
+    },
+    {
+      "name": "constant.language.boolean.elixir",
+      "match": "(?<![\\w$])(?:true|false|nil)(?![\\w])"
+    },
+    {
+      "name": "support.type.elixir",
+      "match": "\\b(?:String|Integer|Float|List|Map|Enum|Atom|Tuple|Process|GenServer|Agent|Task|Stream)\\b"
+    },
+    {
+      "name": "entity.name.function.elixir",
+      "match": "\\b[a-zA-Z_][\\w]*(?=\\s*\\()"
+    },
+    {
+      "name": "entity.name.type.elixir",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.elixir",
+      "match": "=>|->|::|&&|\\|\\||==|!=|<=|>=|[-+*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.elixir",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.elixir",
+          "match": "\\#.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.elixir",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.elixir",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.elixir",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.elixir",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.elixir",
+          "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
+        }
+      ]
+    }
+  }
+}

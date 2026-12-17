@@ -3,7 +3,7 @@
   "displayName": "Ruby Language & IntelliSense",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "Ruby Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "Ruby Language & IntelliSense \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],
@@ -40,16 +40,6 @@
         "path": "./snippets/ruby.json"
       }
     ],
-    "intellisense": "./intellisense.json",
-    "lsp": {
-      "language": "ruby",
-      "command": "solargraph",
-      "args": [
-        "stdio"
-      ],
-      "rootMarkers": [
-        "Gemfile"
-      ]
-    }
+    "intellisense": "./intellisense.json"
   }
 }

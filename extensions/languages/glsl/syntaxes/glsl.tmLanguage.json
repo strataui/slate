@@ -1,0 +1,100 @@
+{
+  "name": "GLSL / HLSL",
+  "scopeName": "source.glsl",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "meta.preprocessor.glsl",
+      "match": "^\\s*#\\s*\\w+.*$"
+    },
+    {
+      "name": "keyword.control.glsl",
+      "match": "\\b(?:if|else|for|while|do|break|continue|return|discard|switch|case|default)\\b"
+    },
+    {
+      "name": "keyword.other.glsl",
+      "match": "\\b(?:uniform|varying|attribute|in|out|inout|const|struct|layout|precision|highp|mediump|lowp|flat|smooth|centroid|buffer|shared|cbuffer)\\b"
+    },
+    {
+      "name": "constant.language.boolean.glsl",
+      "match": "(?<![\\w$])(?:true|false)(?![\\w])"
+    },
+    {
+      "name": "support.type.glsl",
+      "match": "\\b(?:void|bool|int|uint|float|double|vec2|vec3|vec4|ivec2|ivec3|ivec4|mat2|mat3|mat4|sampler2D|samplerCube|float2|float3|float4|float4x4|Texture2D|SamplerState)\\b"
+    },
+    {
+      "name": "entity.name.function.glsl",
+      "match": "\\b[a-zA-Z_][\\w]*(?=\\s*\\()"
+    },
+    {
+      "name": "entity.name.type.glsl",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.glsl",
+      "match": "=>|->|::|&&|\\|\\||==|!=|<=|>=|[-+*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.glsl",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.glsl",
+          "begin": "/\\*",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.line.glsl",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.glsl",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.glsl",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.glsl",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.glsl",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.glsl",
+          "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
+        }
+      ]
+    }
+  }
+}

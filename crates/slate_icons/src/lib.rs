@@ -2,6 +2,7 @@
 
 pub mod codicons;
 pub mod file_icons;
+pub mod activity_glyphs;
 
 pub use codicons::{render_codicon, Codicon};
 pub use file_icons::{render_file_icon, FileIconSpec, FileIconTheme};
@@ -38,5 +39,53 @@ mod tests {
         let roundtrip = FileIconTheme::from_json(&json).unwrap();
         assert_eq!(roundtrip.id, theme.id);
         assert_eq!(roundtrip.resolve("lib.rs", false, false).color, "#dea584");
+    }
+}
+
+#[cfg(test)]
+mod glyph_tests {
+    use super::*;
+
+    #[test]
+    fn activity_bar_icons_use_activity_glyphs() {
+        for icon in [
+            Codicon::Files,
+            Codicon::Search,
+            Codicon::SourceControl,
+            Codicon::DebugAlt,
+            Codicon::Extensions,
+            Codicon::RemoteExplorer,
+            Codicon::Account,
+            Codicon::SettingsGear,
+            Codicon::Container,
+        ] {
+            let (vb, d, _) = activity_glyphs::activity_glyph(icon).expect("glyph");
+            assert!(vb.starts_with("0 0 "));
+            assert!(d.len() > 40);
+        }
+    }
+}
+
+#[cfg(test)]
+mod preset_tests {
+    use super::*;
+
+    #[test]
+    fn test_compact_preset_icon_theme_json() {
+        let min = FileIconTheme::from_json(
+            r#"{"id":"minimal","name":"Minimal (Slate)","enabled":true,"style":"minimal"}"#,
+        )
+        .unwrap();
+        assert_eq!(min.resolve("a.rs", false, false).id, "minimal-file");
+        let none = FileIconTheme::from_json(
+            r#"{"id":"none","name":"None","enabled":false,"style":"none"}"#,
+        )
+        .unwrap();
+        assert_eq!(none.resolve("a.rs", false, false).id, "none");
+        let seti = FileIconTheme::from_json(
+            r#"{"id":"strata-seti","name":"Seti (Slate)","enabled":true,"style":"seti"}"#,
+        )
+        .unwrap();
+        assert_eq!(seti.resolve("lib.rs", false, false).id, "rust");
     }
 }

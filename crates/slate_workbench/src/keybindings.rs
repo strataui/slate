@@ -130,7 +130,7 @@ impl KeyChord {
     }
 }
 
-/// Declarative keybinding rule matching VS Code's `keybindings.json` schema.
+/// Declarative keybinding rule matching the editor's `keybindings.json` schema.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct KeybindingRule {
     pub key: String,
@@ -228,7 +228,7 @@ impl KeybindingService {
         Self::default()
     }
 
-    /// Creates a service pre-populated with Slate's comprehensive VS Code-compatible defaults.
+    /// Creates a service pre-populated with Slate's comprehensive standard defaults.
     pub fn with_default_bindings() -> Self {
         let svc = Self::new();
         let defaults: &[(&str, &str, Option<&str>)] = &[
@@ -516,7 +516,7 @@ impl KeybindingService {
         conflicts
     }
 
-    /// Replaces User-layer rules from a VS Code-format `keybindings.json` string.
+    /// Replaces User-layer rules from a standard `keybindings.json` string.
     pub fn load_user_json(&self, json_str: &str) -> Result<usize, String> {
         let mut user_rules: Vec<KeybindingRule> =
             serde_json::from_str(json_str).map_err(|e| format!("Invalid keybindings JSON: {e}"))?;

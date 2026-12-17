@@ -1,0 +1,40 @@
+{
+  "id": "slate.lsp-web",
+  "name": "JSON & CSS (Biome) Language Server",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "JSON and CSS diagnostics and formatting via Biome.",
+  "categories": [
+    "Language Servers"
+  ],
+  "runtime": "declarative",
+  "capabilities": [
+    "process-spawn",
+    "language-provider"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "lsp": [
+      {
+        "language": "json",
+        "command": "biome",
+        "args": [
+          "lsp-proxy"
+        ],
+        "root_markers": [],
+        "install_method": "npm:@biomejs/biome"
+      },
+      {
+        "language": "css",
+        "command": "biome",
+        "args": [
+          "lsp-proxy"
+        ],
+        "root_markers": [],
+        "install_method": "npm:@biomejs/biome"
+      }
+    ]
+  }
+}

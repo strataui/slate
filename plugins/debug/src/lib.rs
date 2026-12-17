@@ -916,7 +916,7 @@ impl StudioPlugin for DebugPlugin {
                 ContributedView {
                     id: "debug.launch".into(),
                     container_id: "debug".into(),
-                    title: "RUN & LAUNCH PROFILES".into(),
+                    title: "RUN AND DEBUG".into(),
                     order: 0,
                     when: None,
                     default_collapsed: false,
@@ -1021,6 +1021,23 @@ impl StudioPlugin for DebugPlugin {
         match view_id {
             "debug.launch" => {
                 let mut kids = Vec::new();
+                if !st.active_session {
+                    kids.push(PluginViewNode::Button {
+                        label: "Run and Debug".into(),
+                        codicon: None,
+                        primary: true,
+                        command: "workbench.action.debug.start".into(),
+                        args: json!(null),
+                        tooltip: Some("Start debugging with the selected configuration".into()),
+                    });
+                    kids.push(PluginViewNode::Text {
+                        text: "To customize Run and Debug, create a launch.json file.".into(),
+                        muted: true,
+                        mono: false,
+                        bold: false,
+                        color: None,
+                    });
+                }
                 for (idx, cfg) in st.configs.iter().enumerate() {
                     let selected = idx == st.selected_config;
                     kids.push(PluginViewNode::TreeItem {

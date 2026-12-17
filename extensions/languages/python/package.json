@@ -3,7 +3,7 @@
   "displayName": "Python Language & IntelliSense",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "Python Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "Python Language & IntelliSense \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],
@@ -37,17 +37,6 @@
         "path": "./snippets/python.json"
       }
     ],
-    "intellisense": "./intellisense.json",
-    "lsp": {
-      "language": "python",
-      "command": "pyright-langserver",
-      "args": [
-        "--stdio"
-      ],
-      "rootMarkers": [
-        "pyproject.toml",
-        "setup.py"
-      ]
-    }
+    "intellisense": "./intellisense.json"
   }
 }

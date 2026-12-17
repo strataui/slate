@@ -3,7 +3,7 @@
   "displayName": "CSS & SCSS Language & IntelliSense",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "CSS & SCSS Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "CSS & SCSS Language & IntelliSense \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],
@@ -52,16 +52,6 @@
         "path": "./snippets/css.json"
       }
     ],
-    "intellisense": "./intellisense.json",
-    "lsp": {
-      "language": "css",
-      "command": "vscode-css-language-server",
-      "args": [
-        "--stdio"
-      ],
-      "rootMarkers": [
-        "package.json"
-      ]
-    }
+    "intellisense": "./intellisense.json"
   }
 }

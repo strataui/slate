@@ -1,0 +1,67 @@
+{
+  "id": "slate.cpp-tools",
+  "name": "C/C++ and CMake Tools",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "CMake project outline with configure, build and clean tasks.",
+  "categories": [
+    "Tools"
+  ],
+  "runtime": "lua",
+  "entry": "main.lua",
+  "capabilities": [
+    "fs-read-workspace",
+    "process-spawn",
+    "sidebar-views",
+    "commands"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "views": [
+      {
+        "id": "cpp.outline",
+        "container_id": "cpp",
+        "title": "PROJECT OUTLINE",
+        "order": 60
+      },
+      {
+        "id": "cpp.tasks",
+        "container_id": "cpp",
+        "title": "BUILD TASKS",
+        "order": 61
+      }
+    ],
+    "commands": [
+      {
+        "id": "cpp.refresh",
+        "title": "CMake: Refresh",
+        "category": "C/C++ and CMake Tools"
+      },
+      {
+        "id": "cpp.configure",
+        "title": "CMake: Configure",
+        "category": "C/C++ and CMake Tools"
+      },
+      {
+        "id": "cpp.build",
+        "title": "CMake: Build",
+        "category": "C/C++ and CMake Tools"
+      },
+      {
+        "id": "cpp.clean",
+        "title": "CMake: Clean",
+        "category": "C/C++ and CMake Tools"
+      }
+    ],
+    "activity_containers": [
+      {
+        "id": "cpp",
+        "title": "C/C++",
+        "icon": "cpp-tools",
+        "order": 8
+      }
+    ]
+  }
+}

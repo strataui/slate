@@ -16,6 +16,7 @@ members = [
     "plugins/remote",
     "plugins/marketplace",
     "apps/slate",
+    "tools/marketplace_packer",
 ]
 
 [workspace.package]

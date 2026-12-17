@@ -1,0 +1,26 @@
+{
+  "id": "slate.theme-daylight-light",
+  "name": "Light Modern",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "Light Modern color theme for Slate.",
+  "categories": [
+    "Themes"
+  ],
+  "runtime": "declarative",
+  "capabilities": [
+    "themes"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "daylight-light",
+        "label": "Light Modern",
+        "path": "themes/daylight-light.json"
+      }
+    ]
+  }
+}

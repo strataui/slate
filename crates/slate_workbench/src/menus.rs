@@ -1,4 +1,4 @@
-//! Complete Recursive VS Code Menu Registry (`MenuRegistry`).
+//! Complete Recursive Menu Registry (`MenuRegistry`).
 //!
 //! Defines EVERY top-level menu (`File`, `Edit`, `Selection`, `View`, `Go`, `Run`, `Terminal`, `Help`),
 //! ALL 16 2nd- and 3rd-level cascading submenus, the Activity Bar `Manage` Gear menu (`Themes ▶`),
@@ -165,7 +165,7 @@ impl MenuEntry {
     }
 }
 
-/// Central VS Code-equivalent menu registry.
+/// Central standard menu registry.
 pub struct MenuRegistry;
 
 impl MenuRegistry {

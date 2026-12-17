@@ -1,0 +1,34 @@
+{
+  "id": "slate.lsp-python",
+  "name": "Python (Pyright) Language Server",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "Python type checking, completions and diagnostics.",
+  "categories": [
+    "Language Servers"
+  ],
+  "runtime": "declarative",
+  "capabilities": [
+    "process-spawn",
+    "language-provider"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "lsp": [
+      {
+        "language": "python",
+        "command": "pyright-langserver",
+        "args": [
+          "--stdio"
+        ],
+        "root_markers": [
+          "pyproject.toml",
+          "setup.py"
+        ],
+        "install_method": "managed"
+      }
+    ]
+  }
+}

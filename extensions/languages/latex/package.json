@@ -1,0 +1,37 @@
+{
+  "name": "slate-lang-latex",
+  "displayName": "LaTeX Language",
+  "version": "1.0.0",
+  "publisher": "slate",
+  "description": "LaTeX syntax highlighting and built-in syntax validation.",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "latex",
+        "aliases": [
+          "LaTeX",
+          "latex"
+        ],
+        "extensions": [
+          ".tex",
+          ".sty",
+          ".cls",
+          ".bib"
+        ],
+        "filenames": [],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "latex",
+        "scopeName": "source.latex",
+        "path": "./syntaxes/latex.tmLanguage.json"
+      }
+    ],
+    "intellisense": "./intellisense.json"
+  }
+}

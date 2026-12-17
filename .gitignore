@@ -11,3 +11,5 @@ services/registry/*.db-wal
 services/registry/*.db-shm
 services/registry/storage/
 extensions/samples/*/target/
+marketplace-dist/
+.wrangler/

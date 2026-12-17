@@ -1,0 +1,96 @@
+{
+  "name": "Scala",
+  "scopeName": "source.scala",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "keyword.control.scala",
+      "match": "\\b(?:if|else|match|case|for|while|do|return|try|catch|finally|throw|yield)\\b"
+    },
+    {
+      "name": "keyword.other.scala",
+      "match": "\\b(?:abstract|class|def|extends|final|given|implicit|import|lazy|new|object|override|package|private|protected|sealed|super|this|trait|type|using|val|var|with|enum|export|opaque|inline)\\b"
+    },
+    {
+      "name": "constant.language.boolean.scala",
+      "match": "(?<![\\w$])(?:true|false|null)(?![\\w])"
+    },
+    {
+      "name": "support.type.scala",
+      "match": "\\b(?:Int|Long|Double|Float|Boolean|Char|String|Unit|Any|AnyRef|Nothing|Option|List|Map|Set|Seq|Vector|Either|Try|Future)\\b"
+    },
+    {
+      "name": "entity.name.function.scala",
+      "match": "\\b[a-zA-Z_][\\w]*(?=\\s*\\()"
+    },
+    {
+      "name": "entity.name.type.scala",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    },
+    {
+      "name": "keyword.operator.scala",
+      "match": "=>|->|::|&&|\\|\\||==|!=|<=|>=|[-+*/%=<>!&|^~?:]"
+    },
+    {
+      "name": "punctuation.scala",
+      "match": "[()\\[\\]{};,.]"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.scala",
+          "begin": "/\\*",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.line.scala",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.scala",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.scala",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.scala",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.scala",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.scala",
+          "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
+        }
+      ]
+    }
+  }
+}

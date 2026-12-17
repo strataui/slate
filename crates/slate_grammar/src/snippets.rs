@@ -1,4 +1,4 @@
-//! Standard VS Code `snippets/<lang>.json` parser and tab-stop expander.
+//! Standard `snippets/<lang>.json` parser and tab-stop expander.
 
 use std::collections::HashMap;
 
@@ -23,7 +23,7 @@ struct RawSnippetEntry {
     description: Option<String>,
 }
 
-/// Parses a standard VS Code snippets JSON file into a list of [`SnippetDefinition`] entries.
+/// Parses a standard snippets JSON file into a list of [`SnippetDefinition`] entries.
 pub fn parse_snippets_json(raw_json: &str) -> Result<Vec<SnippetDefinition>, String> {
     let cleaned = strip_jsonc_comments(raw_json);
     let map: HashMap<String, RawSnippetEntry> =
@@ -62,7 +62,7 @@ pub fn parse_snippets_json(raw_json: &str) -> Result<Vec<SnippetDefinition>, Str
     Ok(out)
 }
 
-/// Expands VS Code snippet placeholders (`$0`, `$1`, `${1:default}`) into clean insertable text.
+/// Expands snippet placeholders (`$0`, `$1`, `${1:default}`) into clean insertable text.
 pub fn expand_snippet_body(body: &str) -> String {
     let chars: Vec<char> = body.chars().collect();
     let mut out = String::with_capacity(body.len());

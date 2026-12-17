@@ -3,7 +3,7 @@
   "displayName": "GraphQL Schema & Query Language",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "GraphQL Schema & Query Language — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "GraphQL Schema & Query Language \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],
@@ -36,19 +36,6 @@
         "path": "./snippets/graphql.json"
       }
     ],
-    "intellisense": "./intellisense.json",
-    "lsp": {
-      "language": "graphql",
-      "command": "graphql-lsp",
-      "args": [
-        "server",
-        "-m",
-        "stream"
-      ],
-      "rootMarkers": [
-        ".graphqlrc",
-        "package.json"
-      ]
-    }
+    "intellisense": "./intellisense.json"
   }
 }

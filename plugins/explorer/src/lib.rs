@@ -40,7 +40,7 @@ impl ExplorerPlugin {
             ..ExplorerInner::default()
         };
         inner.expanded_dirs.insert(String::new());
-        // Pre-expand top-level `crates` and `apps` if present for instant VS Code ergonomics.
+        // Pre-expand top-level `crates` and `apps` if present for instant ergonomics.
         for candidate in ["crates", "src", "apps"] {
             if fs.exists(candidate) {
                 inner.expanded_dirs.insert(candidate.to_string());
@@ -273,11 +273,18 @@ impl ExplorerPlugin {
                 (Some(st.clone()), Some(col.to_string()), Some(col.to_string()))
             } else if is_dir {
                 let prefix = format!("{}/", entry.rel_path);
-                let has_dirty_child = inner.git_badges.keys().any(|k| k.starts_with(&prefix));
-                if has_dirty_child {
-                    (Some("●".to_string()), Some("#e2c08d".to_string()), None)
-                } else {
+                let child_states: Vec<&String> = inner
+                    .git_badges
+                    .iter()
+                    .filter(|(k, _)| k.starts_with(&prefix))
+                    .map(|(_, v)| v)
+                    .collect();
+                if child_states.is_empty() {
                     (None, None, None)
+                } else {
+                    let all_new = child_states.iter().all(|v| matches!(v.as_str(), "U" | "A"));
+                    let col = if all_new { "#73c991" } else { "#e2c08d" };
+                    (Some("●".to_string()), Some(col.to_string()), Some(col.to_string()))
                 }
             } else {
                 (None, None, None)
@@ -339,7 +346,11 @@ impl StudioPlugin for ExplorerPlugin {
             views: vec![ContributedView {
                 id: "explorer.files".to_string(),
                 container_id: "explorer".to_string(),
-                title: "WORKSPACE".to_string(),
+                title: self
+                    .inner
+                    .read()
+                    .map(|i| i.workspace_label.to_ascii_uppercase())
+                    .unwrap_or_else(|_| "WORKSPACE".to_string()),
                 order: 0,
                 when: None,
                 default_collapsed: false,
@@ -372,51 +383,8 @@ impl StudioPlugin for ExplorerPlugin {
         let fs = self.fs.read().ok()?.clone();
         let inner = self.inner.read().ok()?;
 
-        let mut rows = vec![PluginViewNode::Row {
-            gap: 2,
-            padding: 4,
-            children: vec![
-                PluginViewNode::Text {
-                    text: inner.workspace_label.to_ascii_uppercase(),
-                    muted: false,
-                    mono: false,
-                    bold: true,
-                    color: None,
-                },
-                PluginViewNode::Button {
-                    label: String::new(),
-                    codicon: Some("new-file".into()),
-                    primary: false,
-                    command: "explorer.startNewFile".into(),
-                    args: json!(null),
-                    tooltip: Some("New File...".into()),
-                },
-                PluginViewNode::Button {
-                    label: String::new(),
-                    codicon: Some("new-folder".into()),
-                    primary: false,
-                    command: "explorer.startNewFolder".into(),
-                    args: json!(null),
-                    tooltip: Some("New Folder...".into()),
-                },
-                PluginViewNode::Button {
-                    label: String::new(),
-                    codicon: Some("refresh".into()),
-                    primary: false,
-                    command: "explorer.refresh".into(),
-                    args: json!(null),
-                    tooltip: Some("Refresh Explorer".into()),
-                },
-                PluginViewNode::Button {
-                    label: String::new(),
-                    codicon: Some("collapse-all".into()),
-                    primary: false,
-                    command: "explorer.collapseAll".into(),
-                    args: json!(null),
-                    tooltip: Some("Collapse Folders in Explorer".into()),
-                },
-            ],
-        }];
+        // Section actions (new file / folder / refresh / collapse) live in the section header.
+        let mut rows: Vec<PluginViewNode> = Vec::new();
 
         if let Some(is_dir) = inner.new_item_mode {
             rows.push(PluginViewNode::Row {

@@ -1,6 +1,6 @@
-//! Exact VS Code Dark Modern Recursive Menu & Cascading Submenu Popup Renderer.
+//! Exact Dark Modern Recursive Menu & Cascading Submenu Popup Renderer.
 //!
-//! Styling spec (1:1 VS Code 1.128):
+//! Styling spec (1:1 Slate):
 //! - Surface: `#1f1f1f` (`menu.background`), `1px solid #454545` (`menu.border`), `5px` radius
 //! - Row hover pill: `#04395e` (`menu.selectionBackground`) inset `mx-1 rounded-[4px]`
 //! - Fixed `18px` left checkmark gutter (`✓`)
@@ -15,7 +15,7 @@ use crate::menus::MenuEntry;
 use crate::state::{WorkbenchHandle, WorkbenchState};
 use crate::themes::WorkbenchTheme;
 
-/// Renders a recursive VS Code-styled menu popup with automatic cascading flyouts
+/// Renders a recursive standardd menu popup with automatic cascading flyouts
 /// driven by `wb.active_submenu_path`.
 #[allow(clippy::too_many_arguments)]
 pub fn render_menu_popup(

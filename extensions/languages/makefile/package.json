@@ -3,7 +3,7 @@
   "displayName": "Makefile Language & IntelliSense",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "Makefile Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "Makefile Language & IntelliSense \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],

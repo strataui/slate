@@ -1,0 +1,58 @@
+{
+  "id": "slate.remote-explorer",
+  "name": "Remote Explorer",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "Dev containers, SSH targets from ~/.ssh/config and dev volumes.",
+  "categories": [
+    "Tools"
+  ],
+  "runtime": "lua",
+  "entry": "main.lua",
+  "capabilities": [
+    "process-spawn",
+    "fs-read-outside-workspace",
+    "sidebar-views",
+    "commands"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "views": [
+      {
+        "id": "remote.containers",
+        "container_id": "remote",
+        "title": "DEV CONTAINERS",
+        "order": 60
+      },
+      {
+        "id": "remote.ssh",
+        "container_id": "remote",
+        "title": "SSH TARGETS",
+        "order": 61
+      },
+      {
+        "id": "remote.volumes",
+        "container_id": "remote",
+        "title": "DEV VOLUMES",
+        "order": 62
+      }
+    ],
+    "commands": [
+      {
+        "id": "remote.refresh",
+        "title": "Remote Explorer: Refresh",
+        "category": "Remote Explorer"
+      }
+    ],
+    "activity_containers": [
+      {
+        "id": "remote",
+        "title": "Remote Explorer",
+        "icon": "remote-explorer",
+        "order": 5
+      }
+    ]
+  }
+}

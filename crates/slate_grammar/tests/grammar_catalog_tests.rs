@@ -1,5 +1,5 @@
 //! Comprehensive Phase 4 verification tests for `slate-grammar`:
-//! - All 31+ on-disk VS Code-format language extensions parse with 0 errors
+//! - All 31+ on-disk standard language extensions parse with 0 errors
 //! - Multi-line TextMate state-stack caching (`/* ... */`, `"""..."""`, `<!-- ... -->`)
 //! - `fancy-regex` lookahead assertions (`(?=...)`) work seamlessly
 //! - `language-configuration.json` drives `line_comment`, `block_comment`, `auto_closing_pairs`
@@ -18,8 +18,8 @@ fn test_all_31_on_disk_language_extensions_load_cleanly_and_register() {
         catalog.load_errors
     );
     assert!(
-        catalog.languages.len() >= 34,
-        "Expected >= 34 registered languages from 31 extension folders, got {}",
+        catalog.languages.len() >= 49,
+        "Expected >= 34 registered languages from 47 embedded extension folders, got {}",
         catalog.languages.len()
     );
 
@@ -70,13 +70,16 @@ fn test_all_31_on_disk_language_extensions_load_cleanly_and_register() {
         );
     }
 
-    // LSP server contributions discovered across languages
-    let lsps = catalog.lsp_contributions();
-    assert!(lsps.iter().any(|l| l.language == "rust" && l.command == "rust-analyzer"));
-    assert!(lsps.iter().any(|l| l.language == "go" && l.command == "gopls"));
-    assert!(lsps.iter().any(|l| l.language == "python" && l.command == "pyright-langserver"));
-    assert!(lsps.iter().any(|l| l.language == "zig" && l.command == "zls"));
-    assert!(lsps.len() >= 25, "Expected >= 25 LSP server definitions, got {}", lsps.len());
+    // Built-in packs ship ZERO language servers: LSPs are installable marketplace extensions.
+    assert!(
+        catalog.lsp_contributions().is_empty(),
+        "built-in language packs must not contribute LSPs"
+    );
+    // Newly added built-in languages are detected out of the box.
+    for (path, id) in [("main.dart", "dart"), ("app.ex", "elixir"), ("Main.hs", "haskell"),
+        ("main.tf", "hcl"), ("flake.diff", "diff"), ("App.vue", "vue"), ("A.sol", "solidity")] {
+        assert_eq!(registry.detect_language(path).as_str(), id, "detect {path}");
+    }
 }
 
 #[test]
@@ -208,4 +211,12 @@ fn test_intellisense_completions_hovers_snippets_outline_and_dynamic_hotload() {
     let toks = orb_prov.tokenize_line(0, orb_buf.line(0).unwrap());
     assert!(toks.iter().any(|t| t.text == "LAUNCH" && t.token_type == TokenType::ControlFlow));
     assert!(toks.iter().any(|t| t.token_type == TokenType::Comment));
+}
+
+#[test]
+fn test_embedded_packs_load_without_any_disk_directory() {
+    let catalog = ExtensionCatalog::discover_from_dirs(&[]);
+    assert!(catalog.load_errors.is_empty());
+    assert!(catalog.languages.len() >= 49, "got {}", catalog.languages.len());
+    assert!(catalog.lsp_contributions().is_empty());
 }

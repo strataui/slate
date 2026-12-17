@@ -1,4 +1,4 @@
-//! Real VS Code-Class Integrated Terminal Backend.
+//! Real native Integrated Terminal Backend.
 //!
 //! Provides:
 //! - Genuine interactive OS PTY sessions (`posix_openpt` / `grantpt` / `unlockpt` / `TIOCSWINSZ`)
@@ -7,7 +7,7 @@
 //!   and streaming output.
 //! - Full VT100 / xterm-256color / 24-bit TrueColor ANSI terminal emulator with main & alternate
 //!   screen buffers (`vim`, `less`, `htop`, `nano`), 3,000-line scrollback ring buffer,
-//!   VS Code Dark+ ANSI color palette, OSC dynamic title tracking, DSR cursor-position replies,
+//!   Dark+ ANSI color palette, OSC dynamic title tracking, DSR cursor-position replies,
 //!   and bracketed paste support.
 
 use std::collections::VecDeque;
@@ -94,7 +94,7 @@ pub enum TermColor {
 }
 
 impl TermColor {
-    /// Converts a terminal color into a CSS hex color string using the authentic VS Code Dark+ palette.
+    /// Converts a terminal color into a CSS hex color string using the authentic Dark+ palette.
     pub fn to_css(self, default_fg: &str, _default_bg: &str, bright_bold: bool) -> Option<String> {
         match self {
             Self::DefaultFg => Some(default_fg.to_string()),
@@ -120,7 +120,7 @@ impl TermColor {
 }
 
 fn xterm_256_hex(idx: u8) -> String {
-    // Authentic VS Code Dark+ ANSI 16-color table
+    // Authentic Dark+ ANSI 16-color table
     const ANSI16: [&str; 16] = [
         "#000000", // 0 Black
         "#cd3131", // 1 Red

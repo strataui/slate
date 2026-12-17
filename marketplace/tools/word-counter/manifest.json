@@ -1,0 +1,37 @@
+{
+  "id": "slate.word-counter",
+  "name": "Word and Line Counter",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "Workspace word, line and character totals under Explorer.",
+  "categories": [
+    "Tools"
+  ],
+  "runtime": "lua",
+  "entry": "main.lua",
+  "capabilities": [
+    "fs-read-workspace",
+    "sidebar-views",
+    "commands"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "views": [
+      {
+        "id": "wordcount.summary",
+        "container_id": "explorer",
+        "title": "WORD COUNT",
+        "order": 60
+      }
+    ],
+    "commands": [
+      {
+        "id": "wordcount.refresh",
+        "title": "Word Count: Recount",
+        "category": "Word and Line Counter"
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "slate.theme-high-contrast-dark",
+  "name": "Dark High Contrast",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "Dark High Contrast color theme for Slate.",
+  "categories": [
+    "Themes"
+  ],
+  "runtime": "declarative",
+  "capabilities": [
+    "themes"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "high-contrast-dark",
+        "label": "Dark High Contrast",
+        "path": "themes/high-contrast-dark.json"
+      }
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-//! Custom 35px VS Code Dark Modern CSD Top Title Bar.
+//! Custom 35px Dark Modern CSD Top Title Bar.
 //!
 //! Features:
 //! - All 8 top-level menus (`File`, `Edit`, `Selection`, `View`, `Go`, `Run`, `Terminal`, `Help`)

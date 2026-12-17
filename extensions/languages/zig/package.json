@@ -3,7 +3,7 @@
   "displayName": "Zig Language & IntelliSense",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "Zig Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "Zig Language & IntelliSense \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],
@@ -38,14 +38,6 @@
         "path": "./snippets/zig.json"
       }
     ],
-    "intellisense": "./intellisense.json",
-    "lsp": {
-      "language": "zig",
-      "command": "zls",
-      "args": [],
-      "rootMarkers": [
-        "build.zig"
-      ]
-    }
+    "intellisense": "./intellisense.json"
   }
 }

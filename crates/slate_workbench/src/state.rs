@@ -124,7 +124,7 @@ pub struct ContextMenuState {
     pub kind: ContextMenuKind,
 }
 
-/// Floating modal window kind for modern VS Code Preferences (Settings, Shortcuts, Profiles).
+/// Floating modal window kind for modern Preferences (Settings, Shortcuts, Profiles).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FloatingModalKind {
     Settings {
@@ -470,7 +470,8 @@ impl WorkbenchState {
         let keybindings = KeybindingService::with_default_bindings();
         let settings = SettingsService::with_core_schemas();
         let themes = ThemeService::with_builtin_themes();
-        let icon_theme = FileIconTheme::strata_seti();
+        let icon_theme_id = settings.get_string("workbench.iconTheme", None, "seti");
+        let icon_theme = FileIconTheme::from_id(&icon_theme_id);
         let languages = LanguageRegistry::new();
 
         let mut output_channels = BTreeMap::new();
@@ -1720,7 +1721,7 @@ pub fn process_metric(frame: &TelemetryFrame) -> f64 {\n\
         self.caret_blink_visible = true;
     }
 
-    /// Advances the VS Code 530ms cursor blink phase. Returns `true` only when visibility flips.
+    /// Advances the 530ms cursor blink phase. Returns `true` only when visibility flips.
     pub fn tick_caret_blink(&mut self) -> bool {
         let mode = self
             .settings

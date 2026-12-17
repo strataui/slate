@@ -3,7 +3,7 @@
   "displayName": "WGSL Shading Language & IntelliSense",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "WGSL Shading Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "WGSL Shading Language & IntelliSense \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],
@@ -35,14 +35,6 @@
         "path": "./snippets/wgsl.json"
       }
     ],
-    "intellisense": "./intellisense.json",
-    "lsp": {
-      "language": "wgsl",
-      "command": "wgsl_analyzer",
-      "args": [],
-      "rootMarkers": [
-        "Cargo.toml"
-      ]
-    }
+    "intellisense": "./intellisense.json"
   }
 }

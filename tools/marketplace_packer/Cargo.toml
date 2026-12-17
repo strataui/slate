@@ -1,0 +1,18 @@
+[package]
+name = "slate-marketplace-packer"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Packs, signs and indexes Slate marketplace extensions into a static, CDN-ready directory."
+
+[[bin]]
+name = "slate-marketplace-packer"
+path = "src/main.rs"
+
+[dependencies]
+slate-plugin-api = { workspace = true }
+slate-plugin-host = { workspace = true }
+serde_json = { workspace = true }
+ed25519-dalek = "2"
+base64 = "0.22"

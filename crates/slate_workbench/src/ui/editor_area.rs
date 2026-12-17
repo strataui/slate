@@ -93,18 +93,19 @@ fn render_single_group(
     let mut tab_nodes = Vec::with_capacity(group.tabs.len());
     for (t_idx, tab) in group.tabs.iter().enumerate() {
         let is_active = t_idx == group.active_tab;
-        let is_dirty = tab.is_dirty();
+        // With Auto Save on, buffers flush within ~1s; never flash the unsaved dot.
+        let is_dirty = tab.is_dirty() && !wb.auto_save;
         let h_select = handle.clone();
         let h_close = handle.clone();
 
         let style = if is_active {
             format!(
-                "background-color: {active_tab_bg}; color: {active_tab_fg}; border-right: 1px solid {tab_border}; border-top: 2px solid {};",
+                "background-color: {active_tab_bg}; color: {active_tab_fg}; border-bottom: 2px solid {};",
                 if is_active_group { active_tab_top } else { tab_border }
             )
         } else {
             format!(
-                "background-color: {inactive_tab_bg}; color: {inactive_tab_fg}; border-right: 1px solid {tab_border}; border-top: 2px solid transparent;"
+                "background-color: {inactive_tab_bg}; color: {inactive_tab_fg}; border-bottom: 2px solid transparent;"
             )
         };
 
@@ -154,6 +155,7 @@ fn render_single_group(
         ));
 
         let h_tab_ctx = handle.clone();
+        let h_mid_close = handle.clone();
         tab_nodes.push(NodeBlueprint::element(
             Tag::Div,
             vec![
@@ -165,7 +167,11 @@ fn render_single_group(
                 Attribute::property("data-active", if is_active { "true" } else { "false" }),
                 Attribute::property("style", style),
                 Attribute::event_listener(EventType::MouseDown, move |e: Event| {
-                    if e.button == 2 {
+                    if e.button == 1 {
+                        e.stop_propagation();
+                        e.prevent_default();
+                        h_mid_close.with_mut(|state| state.close_tab(group_idx, t_idx));
+                    } else if e.button == 2 {
                         e.stop_propagation();
                         h_tab_ctx.with_mut(|st| {
                             st.dismiss_menus();
@@ -182,6 +188,9 @@ fn render_single_group(
                 }),
                 Attribute::event_listener(EventType::Click, move |e: Event| {
                     e.stop_propagation();
+                    if e.button != 0 {
+                        return;
+                    }
                     h_select.with_mut(|state| {
                         state.active_group = group_idx;
                         if let Some(g) = state.groups.get_mut(group_idx) {
@@ -271,6 +280,15 @@ fn render_single_group(
                             vec![NodeBlueprint::text("›")],
                         ));
                     }
+                    if idx + 1 == parts.len() {
+                        let spec = wb.icon_theme.resolve(rel_path, false, false);
+                        crumbs.push(NodeBlueprint::element(
+                            Tag::Span,
+                            vec!["mr-1 flex items-center shrink-0".to_string()],
+                            Vec::new(),
+                            vec![render_file_icon(&spec, 13.0)],
+                        ));
+                    }
                     crumbs.push(NodeBlueprint::element(
                         Tag::Span,
                         vec!["text-[12px] whitespace-nowrap".to_string()],
@@ -280,7 +298,7 @@ fn render_single_group(
                 }
                 group_children.push(NodeBlueprint::element(
                     Tag::Div,
-                    vec!["h-[22px] px-3 flex items-center border-b select-none shrink-0 overflow-hidden".to_string()],
+                    vec!["h-[22px] px-3 flex items-center select-none shrink-0 overflow-hidden".to_string()],
                     vec![
                         Attribute::property("data-editor-breadcrumbs", rel_path.to_string()),
                         Attribute::property(
@@ -1430,7 +1448,7 @@ fn render_welcome_page(
                     ),
                 ],
             ),
-            // Exact VS Code 2-Column Body: Left (Start + Recent), Right (Walkthroughs)
+            // Exact 2-Column Body: Left (Start + Recent), Right (Walkthroughs)
             NodeBlueprint::element(
                 Tag::Div,
                 vec!["grid grid-cols-2 gap-10 items-start".to_string()],

@@ -1,0 +1,50 @@
+{
+  "name": "LaTeX",
+  "scopeName": "source.latex",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "keyword.other.latex",
+      "match": "\\\\(?:documentclass|usepackage|begin|end|section|subsection|subsubsection|chapter|paragraph|newcommand|renewcommand|input|include|label|ref|cite|textbf|textit|emph|item)\\b"
+    },
+    {
+      "name": "entity.name.function.latex",
+      "match": "\\\\[A-Za-z@]+"
+    },
+    {
+      "name": "string.other.math.latex",
+      "match": "\\$[^$\\n]*\\$"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.latex",
+          "match": "%.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.latex",
+          "match": "(?!x)x"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.latex",
+          "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
+        }
+      ]
+    }
+  }
+}

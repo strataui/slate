@@ -1,0 +1,31 @@
+{
+  "id": "slate.lsp-strata",
+  "name": "Strata DSL Language Server",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "Language server for Strata RSX / DSL files.",
+  "categories": [
+    "Language Servers"
+  ],
+  "runtime": "declarative",
+  "capabilities": [
+    "process-spawn",
+    "language-provider"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "lsp": [
+      {
+        "language": "strata-dsl",
+        "command": "strata-lsp",
+        "args": [],
+        "root_markers": [
+          "Cargo.toml"
+        ],
+        "install_method": "cargo:strata-lsp"
+      }
+    ]
+  }
+}

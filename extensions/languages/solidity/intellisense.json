@@ -1,0 +1,53 @@
+{
+  "completions": [
+    {
+      "label": "if",
+      "kind": "keyword"
+    },
+    {
+      "label": "else",
+      "kind": "keyword"
+    },
+    {
+      "label": "for",
+      "kind": "keyword"
+    },
+    {
+      "label": "while",
+      "kind": "keyword"
+    },
+    {
+      "label": "do",
+      "kind": "keyword"
+    },
+    {
+      "label": "break",
+      "kind": "keyword"
+    },
+    {
+      "label": "continue",
+      "kind": "keyword"
+    },
+    {
+      "label": "return",
+      "kind": "keyword"
+    },
+    {
+      "label": "try",
+      "kind": "keyword"
+    },
+    {
+      "label": "catch",
+      "kind": "keyword"
+    },
+    {
+      "label": "throw",
+      "kind": "keyword"
+    },
+    {
+      "label": "revert",
+      "kind": "keyword"
+    }
+  ],
+  "outlinePatterns": []
+}

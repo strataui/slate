@@ -214,7 +214,7 @@ mod tests {
     }
 
     #[test]
-    fn test_theme_service_builtin_and_vscode_json_import() {
+    fn test_theme_service_builtin_and_standard_json_import() {
         let themes = ThemeService::with_builtin_themes();
         assert_eq!(themes.active_theme().name, "Modern Dark+");
         assert_eq!(
@@ -241,7 +241,7 @@ mod tests {
                 { "scope": "keyword", "settings": { "foreground": "#ff79c6" } }
             ]
         }"##;
-        let imported = WorkbenchTheme::from_vscode_json(custom_json).unwrap();
+        let imported = WorkbenchTheme::from_theme_json(custom_json).unwrap();
         assert_eq!(imported.editor.bg, "#10141c");
         assert_eq!(imported.editor.tok_keyword, "#ff79c6");
         themes.register_theme(imported);

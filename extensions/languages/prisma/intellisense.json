@@ -1,0 +1,29 @@
+{
+  "completions": [
+    {
+      "label": "generator",
+      "kind": "keyword"
+    },
+    {
+      "label": "datasource",
+      "kind": "keyword"
+    },
+    {
+      "label": "model",
+      "kind": "keyword"
+    },
+    {
+      "label": "enum",
+      "kind": "keyword"
+    },
+    {
+      "label": "type",
+      "kind": "keyword"
+    },
+    {
+      "label": "view",
+      "kind": "keyword"
+    }
+  ],
+  "outlinePatterns": []
+}

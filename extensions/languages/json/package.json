@@ -3,7 +3,7 @@
   "displayName": "JSON & JSONC Language & IntelliSense",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "JSON & JSONC Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "JSON & JSONC Language & IntelliSense \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],
@@ -56,16 +56,6 @@
         "path": "./snippets/json.json"
       }
     ],
-    "intellisense": "./intellisense.json",
-    "lsp": {
-      "language": "json",
-      "command": "vscode-json-language-server",
-      "args": [
-        "--stdio"
-      ],
-      "rootMarkers": [
-        "package.json"
-      ]
-    }
+    "intellisense": "./intellisense.json"
   }
 }

@@ -1,0 +1,26 @@
+{
+  "id": "slate.theme-obsidian-dark",
+  "name": "Obsidian Dark",
+  "publisher": "slate",
+  "version": "1.0.0",
+  "description": "Obsidian Dark color theme for Slate.",
+  "categories": [
+    "Themes"
+  ],
+  "runtime": "declarative",
+  "capabilities": [
+    "themes"
+  ],
+  "activation_events": [
+    "*"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "obsidian-dark",
+        "label": "Obsidian Dark",
+        "path": "themes/obsidian-dark.json"
+      }
+    ]
+  }
+}

@@ -3,7 +3,7 @@
   "displayName": "Nix Expression Language & IntelliSense",
   "version": "1.0.0",
   "publisher": "slate",
-  "description": "Nix Expression Language & IntelliSense — TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
+  "description": "Nix Expression Language & IntelliSense \u2014 TextMate syntax grammar, language configuration, snippets, IntelliSense, and LSP bridge.",
   "categories": [
     "Programming Languages"
   ],
@@ -39,14 +39,6 @@
         "path": "./snippets/nix.json"
       }
     ],
-    "intellisense": "./intellisense.json",
-    "lsp": {
-      "language": "nix",
-      "command": "nil",
-      "args": [],
-      "rootMarkers": [
-        "flake.nix"
-      ]
-    }
+    "intellisense": "./intellisense.json"
   }
 }

@@ -1,4 +1,4 @@
-//! Left 48px VS Code Activity Bar (plus Top/Bottom/Hidden position modes) with Plugin Containers,
+//! Left 48px Activity Bar (plus Top/Bottom/Hidden position modes) with Plugin Containers,
 //! Active Indicator Bar, Dynamic Badges, Accounts/Profiles, and Manage Gear Cascading Menu (`Themes ▶`).
 
 use serde_json::Value;
@@ -38,7 +38,7 @@ pub fn render_activity_bar(
             let indicator_cls = if is_horizontal {
                 "absolute left-1.5 right-1.5 bottom-0 h-[2px] rounded-t"
             } else {
-                "absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-r"
+                "absolute left-0 top-0 bottom-0 w-[2px]"
             };
             btn_children.push(NodeBlueprint::element(
                 Tag::Span,
@@ -53,7 +53,7 @@ pub fn render_activity_bar(
 
         btn_children.push(render_codicon(
             icon,
-            if is_horizontal { 17.0 } else { 22.0 },
+            if is_horizontal { 17.0 } else { 24.0 },
             Some(if is_active { active_fg } else { inactive_fg }),
         ));
 

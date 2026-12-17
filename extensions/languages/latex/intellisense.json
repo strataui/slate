@@ -1,0 +1,53 @@
+{
+  "completions": [
+    {
+      "label": "documentclass",
+      "kind": "keyword"
+    },
+    {
+      "label": "usepackage",
+      "kind": "keyword"
+    },
+    {
+      "label": "begin",
+      "kind": "keyword"
+    },
+    {
+      "label": "end",
+      "kind": "keyword"
+    },
+    {
+      "label": "section",
+      "kind": "keyword"
+    },
+    {
+      "label": "subsection",
+      "kind": "keyword"
+    },
+    {
+      "label": "subsubsection",
+      "kind": "keyword"
+    },
+    {
+      "label": "chapter",
+      "kind": "keyword"
+    },
+    {
+      "label": "paragraph",
+      "kind": "keyword"
+    },
+    {
+      "label": "newcommand",
+      "kind": "keyword"
+    },
+    {
+      "label": "renewcommand",
+      "kind": "keyword"
+    },
+    {
+      "label": "input",
+      "kind": "keyword"
+    }
+  ],
+  "outlinePatterns": []
+}
