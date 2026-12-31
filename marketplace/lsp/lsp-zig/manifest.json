@@ -1,6 +1,6 @@
 {
   "id": "slate.lsp-zig",
-  "name": "Zig (zls) Language Server",
+  "name": "zls",
   "publisher": "slate",
   "version": "1.0.0",
   "description": "Zig language server. Requires `zls` on your PATH.",

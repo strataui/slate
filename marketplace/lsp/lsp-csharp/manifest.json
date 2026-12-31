@@ -1,6 +1,6 @@
 {
   "id": "slate.lsp-csharp",
-  "name": "C# (csharp-ls) Language Server",
+  "name": "csharp-ls",
   "publisher": "slate",
   "version": "1.0.0",
   "description": "C# language server installed as a .NET tool.",

@@ -1,6 +1,6 @@
 {
   "id": "slate.lsp-python",
-  "name": "Python (Pyright) Language Server",
+  "name": "Pyright",
   "publisher": "slate",
   "version": "1.0.0",
   "description": "Python type checking, completions and diagnostics.",

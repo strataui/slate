@@ -1,6 +1,6 @@
 {
   "id": "slate.lsp-rust",
-  "name": "Rust (rust-analyzer) Language Server",
+  "name": "rust-analyzer",
   "publisher": "slate",
   "version": "1.0.0",
   "description": "Full Rust IntelliSense, diagnostics, hover and go-to-definition.",

@@ -1,6 +1,6 @@
 {
   "id": "slate.lsp-typescript",
-  "name": "TypeScript & JavaScript Language Server",
+  "name": "TypeScript Language",
   "publisher": "slate",
   "version": "1.0.0",
   "description": "TypeScript and JavaScript language intelligence.",

@@ -1,4 +1,4 @@
-# Strata DSL Language Server
+# Strata Language
 
 Language server for Strata RSX / DSL files.
 

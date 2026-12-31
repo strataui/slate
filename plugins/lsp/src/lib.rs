@@ -8,18 +8,20 @@
 //! - `textDocument/completion`, `textDocument/hover`, `textDocument/definition`
 //! - Background listener for `textDocument/publishDiagnostics` -> `EditorDiagnostic` + `PROBLEMS`!
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use std::hash::{Hash, Hasher};
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, ChildStdin, Command, Stdio};
-use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use serde_json::{json, Value};
 use strata_editor::{
-    CompletionItem, CompletionItemKind, DiagnosticSeverity, EditorDiagnostic, HoverInfo,
-    LspInstaller, ManagedLspServer, Position,
+    CompletionItem, CompletionItemKind, CompletionProvider, DefinitionProvider, DiagnosticSeverity,
+    EditorDiagnostic, HoverInfo, HoverProvider, LanguageId, LanguageRegistry, LspInstaller,
+    ManagedLspServer, Position, RequestContext, SourceLocation,
 };
 use slate_plugin_api::{
     Capability, ContributedLsp, PluginManifest, ProblemEntry, ProblemSeverity, StudioPlugin,
@@ -79,7 +81,9 @@ pub struct LspClient {
     next_id: AtomicI64,
     pending: Arc<Mutex<HashMap<i64, Sender<Value>>>>,
     diagnostics: Arc<Mutex<HashMap<String, Vec<EditorDiagnostic>>>>,
+    opened_docs: Arc<Mutex<HashMap<String, (i32, u64)>>>,
     status_label: Arc<Mutex<String>>,
+    diagnostics_version: Arc<AtomicU64>,
 }
 
 impl LspClient {
@@ -107,6 +111,10 @@ impl LspClient {
             .take()
             .ok_or_else(|| "LSP child stdout unavailable".to_string())?;
 
+        let stdin: Arc<Mutex<ChildStdin>> = Arc::new(Mutex::new(stdin));
+        let stdin_bg = Arc::clone(&stdin);
+        let diag_version = Arc::new(AtomicU64::new(0));
+        let diag_version_bg = Arc::clone(&diag_version);
         let pending: Arc<Mutex<HashMap<i64, Sender<Value>>>> =
             Arc::new(Mutex::new(HashMap::new()));
         let diagnostics: Arc<Mutex<HashMap<String, Vec<EditorDiagnostic>>>> =
@@ -123,6 +131,30 @@ impl LspClient {
             .spawn(move || {
                 let mut reader = BufReader::new(stdout);
                 while let Ok(Some(msg)) = read_lsp_message(&mut reader) {
+                    // Server -> client requests (id + method): always answer so the server
+                    // never stalls waiting on us (workspace/configuration, progress create...).
+                    if msg.get("method").is_some() && msg.get("id").is_some() {
+                        let method = msg.get("method").and_then(Value::as_str).unwrap_or("");
+                        let result = if method == "workspace/configuration" {
+                            let n = msg
+                                .get("params")
+                                .and_then(|p| p.get("items"))
+                                .and_then(Value::as_array)
+                                .map_or(1, Vec::len);
+                            Value::Array(vec![Value::Null; n])
+                        } else {
+                            Value::Null
+                        };
+                        let reply = json!({
+                            "jsonrpc": "2.0",
+                            "id": msg.get("id").cloned().unwrap_or(Value::Null),
+                            "result": result,
+                        });
+                        if let Ok(mut w) = stdin_bg.lock() {
+                            let _ = write_lsp_message(&mut *w, &reply);
+                        }
+                        continue;
+                    }
                     if let Some(id) = msg.get("id").and_then(Value::as_i64) {
                         if let Ok(mut map) = pending_bg.lock() {
                             if let Some(tx) = map.remove(&id) {
@@ -140,14 +172,22 @@ impl LspClient {
                                     if let Ok(mut dmap) = diags_bg.lock() {
                                         dmap.insert(uri.to_string(), parsed);
                                     }
+                                    diag_version_bg.fetch_add(1, Ordering::Relaxed);
                                 }
                             }
                         }
                         "$/progress" => {
-                            if let Some(title) = msg
-                                .get("params")
-                                .and_then(|p| p.get("value"))
-                                .and_then(|v| v.get("title").or_else(|| v.get("message")))
+                            let value = msg.get("params").and_then(|p| p.get("value"));
+                            let kind = value
+                                .and_then(|v| v.get("kind"))
+                                .and_then(Value::as_str)
+                                .unwrap_or("");
+                            if kind == "end" {
+                                if let Ok(mut st) = status_bg.lock() {
+                                    *st = format!("{prog_name}: Ready");
+                                }
+                            } else if let Some(title) = value
+                                .and_then(|v| v.get("message").or_else(|| v.get("title")))
                                 .and_then(Value::as_str)
                             {
                                 if let Ok(mut st) = status_bg.lock() {
@@ -164,12 +204,14 @@ impl LspClient {
         let client = Arc::new(Self {
             language_id: language_id.to_string(),
             server_name: program.to_string(),
-            stdin: Arc::new(Mutex::new(stdin)),
+            stdin,
             child: Arc::new(Mutex::new(child)),
             next_id: AtomicI64::new(1),
             pending,
             diagnostics,
+            opened_docs: Arc::new(Mutex::new(HashMap::new())),
             status_label,
+            diagnostics_version: diag_version,
         });
 
         // Perform LSP initialize handshake.
@@ -178,11 +220,15 @@ impl LspClient {
             json!({
                 "processId": std::process::id(),
                 "rootUri": root_uri,
+                "workspaceFolders": [{ "uri": root_uri, "name": "workspace" }],
                 "capabilities": {
+                    "window": { "workDoneProgress": true },
+                    "workspace": { "workspaceFolders": true, "configuration": true },
                     "textDocument": {
+                        "synchronization": { "didSave": true },
                         "completion": { "completionItem": { "snippetSupport": false } },
                         "hover": { "contentFormat": ["markdown", "plaintext"] },
-                        "publishDiagnostics": {}
+                        "publishDiagnostics": { "relatedInformation": true }
                     }
                 }
             }),
@@ -262,6 +308,28 @@ impl LspClient {
         )
     }
 
+    /// Sends `textDocument/didOpen` on first sight of `uri`, or `textDocument/didChange` when
+    /// `full_text` changed since the last sync.
+    pub fn did_open_or_sync(&self, uri: &str, language_id: &str, full_text: &str) {
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        full_text.hash(&mut h);
+        let digest = h.finish();
+        if let Ok(mut docs) = self.opened_docs.lock() {
+            if let Some((ver, prev_hash)) = docs.get_mut(uri) {
+                if *prev_hash != digest {
+                    *ver += 1;
+                    *prev_hash = digest;
+                    let v = *ver;
+                    drop(docs);
+                    let _ = self.did_change(uri, v, full_text);
+                }
+                return;
+            }
+            docs.insert(uri.to_string(), (1, digest));
+        }
+        let _ = self.did_open(uri, language_id, 1, full_text);
+    }
+
     pub fn completion(&self, uri: &str, line: usize, character: usize) -> Result<Vec<CompletionItem>, String> {
         let res = self.request(
             "textDocument/completion",
@@ -269,7 +337,7 @@ impl LspClient {
                 "textDocument": { "uri": uri },
                 "position": { "line": line, "character": character }
             }),
-            Duration::from_secs(3),
+            Duration::from_millis(150),
         )?;
         let arr = res
             .as_array()
@@ -322,7 +390,7 @@ impl LspClient {
                 "textDocument": { "uri": uri },
                 "position": { "line": line, "character": character }
             }),
-            Duration::from_secs(3),
+            Duration::from_millis(150),
         )?;
         if res.is_null() {
             return Ok(None);
@@ -352,6 +420,69 @@ impl LspClient {
             markdown: text,
             range: None,
         }))
+    }
+
+    /// Queries `textDocument/definition` (`Location` | `Location[]` | `LocationLink[]`).
+    pub fn definition(
+        &self,
+        uri: &str,
+        line: usize,
+        character: usize,
+    ) -> Result<Vec<SourceLocation>, String> {
+        let res = self.request(
+            "textDocument/definition",
+            json!({
+                "textDocument": { "uri": uri },
+                "position": { "line": line, "character": character }
+            }),
+            Duration::from_millis(350),
+        )?;
+        if res.is_null() {
+            return Ok(Vec::new());
+        }
+        let items: Vec<Value> = if let Some(arr) = res.as_array() {
+            arr.clone()
+        } else if res.is_object() {
+            vec![res]
+        } else {
+            return Ok(Vec::new());
+        };
+        let mut out = Vec::new();
+        for item in items {
+            let loc_uri = item
+                .get("targetUri")
+                .or_else(|| item.get("uri"))
+                .and_then(Value::as_str);
+            let range = item
+                .get("targetSelectionRange")
+                .or_else(|| item.get("targetRange"))
+                .or_else(|| item.get("range"));
+            if let (Some(u), Some(r)) = (loc_uri, range) {
+                let start = r.get("start");
+                let line = start.and_then(|s| s.get("line")).and_then(Value::as_u64).unwrap_or(0) as usize;
+                let col = start.and_then(|s| s.get("character")).and_then(Value::as_u64).unwrap_or(0) as usize;
+                out.push(SourceLocation {
+                    uri: u.to_string(),
+                    line,
+                    col,
+                });
+            }
+        }
+        Ok(out)
+    }
+
+    /// Monotonic counter bumped whenever the server publishes diagnostics.
+    pub fn diagnostics_version(&self) -> u64 {
+        self.diagnostics_version.load(Ordering::Relaxed)
+    }
+
+    /// Sends `textDocument/didSave` (triggers flycheck-style analysis on save).
+    pub fn did_save(&self, uri: &str, text: Option<&str>) -> Result<(), String> {
+        let mut params = json!({ "textDocument": { "uri": uri } });
+        if let Some(t) = text {
+            params["text"] = json!(t);
+        }
+        self.notify("textDocument/didSave", params)
     }
 
     pub fn diagnostics_for(&self, uri: &str) -> Vec<EditorDiagnostic> {
@@ -486,6 +617,10 @@ pub struct LspPlugin {
     installer: LspInstaller,
     install_status: Arc<Mutex<HashMap<ManagedLspServer, String>>>,
     external_status: Arc<Mutex<HashMap<String, String>>>,
+    spawning: Arc<Mutex<HashSet<String>>>,
+    sync_state: Mutex<HashMap<String, (u64, u64)>>,
+    saved_sent: Mutex<HashMap<String, u64>>,
+    registered_provider_langs: Mutex<HashSet<String>>,
 }
 
 impl LspPlugin {
@@ -519,6 +654,10 @@ impl LspPlugin {
             installer,
             install_status: Arc::new(Mutex::new(HashMap::new())),
             external_status: Arc::new(Mutex::new(HashMap::new())),
+            spawning: Arc::new(Mutex::new(HashSet::new())),
+            sync_state: Mutex::new(HashMap::new()),
+            saved_sent: Mutex::new(HashMap::new()),
+            registered_provider_langs: Mutex::new(HashSet::new()),
         })
     }
 
@@ -760,10 +899,165 @@ impl LspPlugin {
                 .to_string_lossy()
                 .into_owned()
         };
-        let arg_refs: Vec<&str> = spec.args.iter().map(String::as_str).collect();
-        let client = LspClient::spawn(&key, &command, &arg_refs, root_uri).ok()?;
-        self.attach_client(Arc::clone(&client));
-        Some(client)
+        if let Ok(mut sp) = self.spawning.lock() {
+            if !sp.insert(key.clone()) {
+                return None;
+            }
+        } else {
+            return None;
+        }
+        let arg_owned = spec.args;
+        let clients = Arc::clone(&self.clients);
+        let spawning = Arc::clone(&self.spawning);
+        let root_uri_owned = root_uri.to_string();
+        std::thread::spawn(move || {
+            let arg_refs: Vec<&str> = arg_owned.iter().map(String::as_str).collect();
+            if let Ok(client) = LspClient::spawn(&key, &command, &arg_refs, &root_uri_owned) {
+                if let Ok(mut map) = clients.lock() {
+                    map.insert(client.language_id.clone(), client);
+                }
+            }
+            if let Ok(mut sp) = spawning.lock() {
+                sp.remove(&key);
+            }
+        });
+        None
+    }
+
+    /// Maps a file path to the LSP `languageId` used by extension-contributed servers.
+    pub fn language_id_for_path(path: &str) -> Option<&'static str> {
+        let ext = path.rsplit('.').next()?.to_ascii_lowercase();
+        Some(match ext.as_str() {
+            "rs" => "rust",
+            "py" | "pyi" | "pyw" => "python",
+            "c" | "h" => "c",
+            "cc" | "cpp" | "cxx" | "hpp" | "hh" | "hxx" => "cpp",
+            "cs" => "csharp",
+            "go" => "go",
+            "java" => "java",
+            "lua" => "lua",
+            "nix" => "nix",
+            "sh" | "bash" | "zsh" => "shellscript",
+            "toml" => "toml",
+            "ts" | "tsx" | "mts" | "cts" => "typescript",
+            "js" | "jsx" | "mjs" | "cjs" => "javascript",
+            "json" | "jsonc" => "json",
+            "css" => "css",
+            "yml" | "yaml" => "yaml",
+            "zig" => "zig",
+            _ => return None,
+        })
+    }
+
+    /// Non-blocking per-frame sync: opens/updates documents on ready servers, pushes published
+    /// diagnostics into open editors, and refreshes the status-bar server label.
+    /// Returns `true` when visible state (diagnostics or status) changed.
+    pub fn sync_workbench(&self, wb: &mut slate_workbench::WorkbenchState) -> bool {
+        use slate_workbench::TabContent;
+        let root = wb.workspace_fs.root_path().to_string();
+        let root_uri = format!("file://{root}");
+        let active_path = wb.active_file_path();
+        let mut changed = false;
+        let mut active_status: Option<String> = None;
+        let mut touched = false;
+
+        for g in &wb.groups {
+            for tab in &g.tabs {
+                let TabContent::Code { rel_path, handle, saved_revision, .. } = &tab.content else {
+                    continue;
+                };
+                let Some(lang) = Self::language_id_for_path(rel_path) else {
+                    continue;
+                };
+                if !self.has_server_config(lang) {
+                    continue;
+                }
+                let is_active = active_path.as_deref() == Some(rel_path.as_str());
+                let abs = if rel_path.starts_with('/') {
+                    rel_path.clone()
+                } else {
+                    format!("{root}/{rel_path}")
+                };
+                let uri = format!("file://{abs}");
+                let Some(client) = self.ensure_client_for(lang, &root_uri) else {
+                    if is_active {
+                        active_status = Some(self.pending_status(lang));
+                    }
+                    continue;
+                };
+                let rev = handle.with_editor(|ed| ed.edit_revision());
+                let diag_ver = client.diagnostics_version();
+                let prev = self
+                    .sync_state
+                    .lock()
+                    .ok()
+                    .and_then(|m| m.get(&uri).copied());
+                if prev.map(|p| p.0) != Some(rev) {
+                    client.did_open_or_sync(&uri, lang, &handle.text());
+                }
+                if prev != Some((rev, diag_ver)) {
+                    let diags = client.diagnostics_for(&uri);
+                    handle.set_diagnostics(diags);
+                    touched = true;
+                }
+                if *saved_revision == rev {
+                    if let Ok(mut m) = self.saved_sent.lock() {
+                        if m.get(&uri) != Some(&rev) {
+                            m.insert(uri.clone(), rev);
+                            let _ = client.did_save(&uri, None);
+                        }
+                    }
+                }
+                if let Ok(mut m) = self.sync_state.lock() {
+                    m.insert(uri, (rev, diag_ver));
+                }
+                if is_active {
+                    active_status = Some(client.status());
+                }
+            }
+        }
+        if touched {
+            wb.refresh_plugin_feeds();
+            changed = true;
+        }
+        let new_status = active_status.unwrap_or_else(|| "LSP: Idle".to_string());
+        if wb.lsp_status != new_status {
+            wb.lsp_status = new_status;
+            changed = true;
+        }
+        changed
+    }
+
+    fn pending_status(&self, lang: &str) -> String {
+        if let Some(m) = ManagedLspServer::from_language_id(lang) {
+            if let Some(st) = self.install_status(m) {
+                return st;
+            }
+        }
+        let name = self
+            .server_configs
+            .lock()
+            .ok()
+            .and_then(|m| m.get(lang).map(|c| c.command.clone()))
+            .unwrap_or_else(|| lang.to_string());
+        format!("{name}: Starting...")
+    }
+
+    /// Notifies the language server that `rel_path` was saved (`textDocument/didSave`).
+    pub fn notify_saved(&self, wb: &slate_workbench::WorkbenchState, rel_path: &str) {
+        let Some(lang) = Self::language_id_for_path(rel_path) else {
+            return;
+        };
+        let Some(client) = self.client_for(lang) else {
+            return;
+        };
+        let root = wb.workspace_fs.root_path();
+        let uri = if rel_path.starts_with('/') {
+            format!("file://{rel_path}")
+        } else {
+            format!("file://{root}/{rel_path}")
+        };
+        let _ = client.did_save(&uri, None);
     }
 
     pub fn attach_client(&self, client: Arc<LspClient>) {
@@ -774,6 +1068,134 @@ impl LspPlugin {
 
     pub fn client_for(&self, language_id: &str) -> Option<Arc<LspClient>> {
         self.clients.lock().ok()?.get(language_id).cloned()
+    }
+
+    pub fn has_server_config(&self, language_id: &str) -> bool {
+        let key = language_id.to_ascii_lowercase();
+        self.server_configs
+            .lock()
+            .map(|m| m.contains_key(&key))
+            .unwrap_or(false)
+    }
+
+    /// Registers LSP-backed [`HoverProvider`], [`DefinitionProvider`], and [`CompletionProvider`]
+    /// on `registry` for `language_id` (no-op if already registered for that language).
+    pub fn register_providers_for(
+        self: &Arc<Self>,
+        registry: &LanguageRegistry,
+        language_id: &str,
+    ) {
+        let key = language_id.to_ascii_lowercase();
+        if let Ok(mut seen) = self.registered_provider_langs.lock() {
+            if !seen.insert(key.clone()) {
+                return;
+            }
+        }
+        let provider = Arc::new(SlateLspProvider {
+            language_id: LanguageId::new(&key),
+            lsp: Arc::clone(self),
+        });
+        registry.prepend_hover_provider(provider.clone());
+        registry.prepend_definition_provider(provider.clone());
+        registry.prepend_completion_provider(provider);
+    }
+}
+
+struct SlateLspProvider {
+    language_id: LanguageId,
+    lsp: Arc<LspPlugin>,
+}
+
+impl SlateLspProvider {
+    fn ready_client(
+        &self,
+        text: &str,
+        ctx: &RequestContext,
+    ) -> Option<(Arc<LspClient>, String)> {
+        if !self.lsp.has_server_config(self.language_id.as_str()) {
+            return None;
+        }
+        let uri = ctx.uri.as_deref()?;
+        let root_uri = ctx
+            .workspace_root
+            .as_deref()
+            .map(|r| {
+                if r.starts_with("file://") {
+                    r.to_string()
+                } else {
+                    format!("file://{r}")
+                }
+            })
+            .unwrap_or_else(|| "file:///".to_string());
+        let client = self
+            .lsp
+            .ensure_client_for(self.language_id.as_str(), &root_uri)?;
+        client.did_open_or_sync(uri, self.language_id.as_str(), text);
+        Some((client, uri.to_string()))
+    }
+}
+
+impl HoverProvider for SlateLspProvider {
+    fn language_id(&self) -> LanguageId {
+        self.language_id.clone()
+    }
+
+    fn provide_hover(&self, _text: &str, _pos: Position) -> Option<HoverInfo> {
+        None
+    }
+
+    fn provide_hover_with_context(
+        &self,
+        text: &str,
+        pos: Position,
+        ctx: &RequestContext,
+    ) -> Option<HoverInfo> {
+        let (client, uri) = self.ready_client(text, ctx)?;
+        client.hover(&uri, pos.line, pos.col).ok().flatten()
+    }
+}
+
+impl DefinitionProvider for SlateLspProvider {
+    fn language_id(&self) -> LanguageId {
+        self.language_id.clone()
+    }
+
+    fn provide_definition(
+        &self,
+        text: &str,
+        pos: Position,
+        ctx: &RequestContext,
+    ) -> Vec<SourceLocation> {
+        let Some((client, uri)) = self.ready_client(text, ctx) else {
+            return Vec::new();
+        };
+        client
+            .definition(&uri, pos.line, pos.col)
+            .unwrap_or_default()
+    }
+}
+
+impl CompletionProvider for SlateLspProvider {
+    fn language_id(&self) -> LanguageId {
+        self.language_id.clone()
+    }
+
+    fn provide_completions(&self, _text: &str, _pos: Position) -> Vec<CompletionItem> {
+        Vec::new()
+    }
+
+    fn provide_completions_with_context(
+        &self,
+        text: &str,
+        pos: Position,
+        ctx: &RequestContext,
+    ) -> Vec<CompletionItem> {
+        let Some((client, uri)) = self.ready_client(text, ctx) else {
+            return Vec::new();
+        };
+        client
+            .completion(&uri, pos.line, pos.col)
+            .unwrap_or_default()
     }
 }
 
@@ -866,6 +1288,11 @@ while True:
         write_msg({'jsonrpc': '2.0', 'id': req_id, 'result': {
             'contents': {'kind': 'markdown', 'value': '```rust\nfn main()\n```'}
         }})
+    elif method == 'textDocument/definition':
+        write_msg({'jsonrpc': '2.0', 'id': req_id, 'result': {
+            'uri': 'file:///tmp/target.rs',
+            'range': {'start': {'line': 4, 'character': 7}, 'end': {'line': 4, 'character': 11}}
+        }})
     elif method == 'shutdown':
         write_msg({'jsonrpc': '2.0', 'id': req_id, 'result': None})
     elif method == 'exit':
@@ -897,6 +1324,11 @@ while True:
 
         let hover = client.hover(uri, 0, 4).unwrap().unwrap();
         assert!(hover.markdown.contains("fn main()"));
+
+        let defs = client.definition(uri, 0, 4).unwrap();
+        assert_eq!(defs.len(), 1);
+        assert_eq!(defs[0].uri, "file:///tmp/target.rs");
+        assert_eq!((defs[0].line, defs[0].col), (4, 7));
 
         client.shutdown();
     }

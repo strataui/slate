@@ -1,4 +1,4 @@
-# Go (gopls) Language Server
+# gopls
 
 Official Go language server.
 

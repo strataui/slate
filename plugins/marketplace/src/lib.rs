@@ -8,7 +8,7 @@
 //! - Verifies SHA-256 + Ed25519 against the signing key pinned in this binary and hot-activates
 //!   language servers, themes and tools live via [`PluginHost`] with ZERO restart!
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::Read;
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
@@ -286,6 +286,14 @@ pub fn format_downloads(n: u64) -> Option<String> {
 
 /// Builds the rich 3-line extension card for a catalog entry.
 pub fn build_extension_card(ext: &CatalogExtension, installed: bool) -> PluginViewNode {
+    build_extension_card_with_state(ext, installed, false)
+}
+
+fn build_extension_card_with_state(
+    ext: &CatalogExtension,
+    installed: bool,
+    installing: bool,
+) -> PluginViewNode {
     let (mono, icon, bg) = extension_icon_style(&ext.id, &ext.categories, &ext.runtime);
     PluginViewNode::ExtensionCard {
         id: ext.id.clone(),
@@ -303,6 +311,7 @@ pub fn build_extension_card(ext: &CatalogExtension, installed: bool) -> PluginVi
         icon_codicon: icon,
         icon_bg: Some(bg.to_string()),
         installed,
+        installing,
         click_command: Some("marketplace.openDetail".into()),
         click_args: json!(ext.id),
         action_command: Some(if installed {
@@ -313,6 +322,8 @@ pub fn build_extension_card(ext: &CatalogExtension, installed: bool) -> PluginVi
         action_args: json!(ext.id),
         action_tooltip: Some(if installed {
             "Uninstall Extension".into()
+        } else if installing {
+            "Installing Extension...".into()
         } else {
             "Install Extension".into()
         }),
@@ -342,6 +353,9 @@ struct MarketplaceState {
     catalog: Vec<CatalogExtension>,
     loading: bool,
     last_error: Option<String>,
+    installing: HashSet<String>,
+    completed_installs: Vec<(CatalogExtension, String, Result<Vec<u8>, String>)>,
+    needs_feed_refresh: bool,
 }
 
 /// Internal Extensions Marketplace plugin (`strata.marketplace`).
@@ -372,6 +386,9 @@ impl MarketplacePlugin {
                 catalog: Vec::new(),
                 loading: false,
                 last_error: None,
+                installing: HashSet::new(),
+                completed_installs: Vec::new(),
+                needs_feed_refresh: false,
             })),
         })
     }
@@ -419,8 +436,77 @@ impl MarketplacePlugin {
                     }
                     Err(e) => st.last_error = Some(e),
                 }
+                st.needs_feed_refresh = true;
             }
         });
+    }
+
+    /// Drains background catalog refreshes and extension package downloads on the UI thread,
+    /// activating verified `.slx` packages live without blocking on network I/O.
+    /// Returns `true` when workbench UI state changed and needs a redraw.
+    pub fn poll_completed_installs(&self, wb: &mut WorkbenchState) -> bool {
+        let has_work = self
+            .inner
+            .read()
+            .ok()
+            .is_some_and(|st| st.needs_feed_refresh || !st.completed_installs.is_empty());
+        if !has_work {
+            return false;
+        }
+        let (completed, mut dirty) = {
+            let Ok(mut st) = self.inner.write() else {
+                return false;
+            };
+            let dirty = st.needs_feed_refresh;
+            st.needs_feed_refresh = false;
+            let completed = std::mem::take(&mut st.completed_installs);
+            (completed, dirty)
+        };
+        for (ext, pubkey, res) in completed {
+            dirty = true;
+            match res {
+                Ok(slx_bytes) => {
+                    let expected_sha = (!ext.sha256.is_empty()).then_some(ext.sha256.as_str());
+                    match self
+                        .host
+                        .install_slx_bytes(&slx_bytes, expected_sha, Some(pubkey.as_str()), wb)
+                    {
+                        Ok(rec) => {
+                            self.update_detail_tabs_installed(wb, &ext.id, true);
+                            wb.notify(
+                                NotificationLevel::Info,
+                                format!(
+                                    "Installed {} v{}",
+                                    rec.manifest.name, rec.manifest.version
+                                ),
+                                Some("Extension hot-activated live with zero restart.".into()),
+                                "strata.marketplace",
+                            );
+                        }
+                        Err(e) => {
+                            wb.notify(
+                                NotificationLevel::Error,
+                                format!("Failed to install {}: {e}", ext.name),
+                                Some(e),
+                                "strata.marketplace",
+                            );
+                        }
+                    }
+                }
+                Err(e) => {
+                    wb.notify(
+                        NotificationLevel::Error,
+                        format!("Failed downloading {}", ext.name),
+                        Some(e),
+                        "strata.marketplace",
+                    );
+                }
+            }
+        }
+        if dirty {
+            wb.refresh_plugin_feeds();
+        }
+        dirty
     }
 
     fn update_detail_tabs_installed(&self, wb: &mut WorkbenchState, ext_id: &str, installed: bool) {
@@ -524,73 +610,53 @@ impl MarketplacePlugin {
                 }
                 "marketplace.install" => {
                     let ext_id = args.as_str()?.to_string();
-                    let (url, found) = {
+                    let (url, found, index_key, already_installing) = {
                         let Ok(st) = plugin.inner.read() else {
                             return Some(Err("Marketplace lock poisoned".into()));
                         };
                         (
                             st.registry_url.clone(),
                             st.index.extensions.iter().find(|e| e.id == ext_id).cloned(),
+                            st.index.public_key_b64.clone(),
+                            st.installing.contains(&ext_id),
                         )
                     };
+                    if already_installing {
+                        return Some(Ok(json!({ "status": "installing", "id": ext_id })));
+                    }
                     let Some(ext) = found else {
                         return Some(Err(format!("Extension '{ext_id}' not found in registry catalog")));
                     };
-                    let client = RegistryHttpClient::new(&url);
-                    let index_key = plugin
-                        .inner
-                        .read()
-                        .map(|st| st.index.public_key_b64.clone())
-                        .unwrap_or_default();
                     let pubkey = match effective_public_key(&index_key) {
                         Ok(pk) => pk.to_string(),
                         Err(e) => {
-                            wb.notify(NotificationLevel::Error, "Marketplace signing key rejected", Some(e.clone()), "strata.marketplace");
-                            return Some(Err(e));
-                        }
-                    };
-                    let slx_bytes = match client.download_slx(&ext) {
-                        Ok(res) => res,
-                        Err(e) => {
-                            wb.notify(NotificationLevel::Error, format!("Failed downloading {}", ext.name), Some(e.clone()), "strata.marketplace");
-                            return Some(Err(e));
-                        }
-                    };
-                    let expected_sha = if ext.sha256.is_empty() {
-                        None
-                    } else {
-                        Some(ext.sha256.as_str())
-                    };
-
-                    match plugin
-                        .host
-                        .install_slx_bytes(&slx_bytes, expected_sha, Some(pubkey.as_str()), wb)
-                    {
-                        Ok(rec) => {
-                            plugin.update_detail_tabs_installed(wb, &ext.id, true);
-                            wb.refresh_plugin_feeds();
-                            wb.notify(
-                                NotificationLevel::Info,
-                                format!("Installed {} v{} (Ed25519 verified)", rec.manifest.name, rec.manifest.version),
-                                Some("Extension hot-activated live with zero restart.".into()),
-                                "strata.marketplace",
-                            );
-                            Some(Ok(json!({
-                                "installed": rec.manifest.id,
-                                "version": rec.manifest.version,
-                                "sha256": rec.sha256
-                            })))
-                        }
-                        Err(e) => {
                             wb.notify(
                                 NotificationLevel::Error,
-                                format!("Failed to install {}: {e}", ext.name),
+                                "Marketplace signing key rejected",
                                 Some(e.clone()),
                                 "strata.marketplace",
                             );
-                            Some(Err(e))
+                            return Some(Err(e));
+                        }
+                    };
+                    if let Ok(mut st) = plugin.inner.write() {
+                        if !st.installing.insert(ext.id.clone()) {
+                            return Some(Ok(json!({ "status": "installing", "id": ext.id })));
                         }
                     }
+                    wb.refresh_plugin_feeds();
+
+                    let inner = Arc::clone(&plugin.inner);
+                    let ext_c = ext.clone();
+                    std::thread::spawn(move || {
+                        let res = RegistryHttpClient::new(&url).download_slx(&ext_c);
+                        if let Ok(mut st) = inner.write() {
+                            st.installing.remove(&ext_c.id);
+                            st.completed_installs.push((ext_c, pubkey, res));
+                            st.needs_feed_refresh = true;
+                        }
+                    });
+                    Some(Ok(json!({ "status": "installing", "id": ext.id })))
                 }
                 "marketplace.uninstall" => {
                     let ext_id = args.as_str()?.to_string();
@@ -725,7 +791,11 @@ impl StudioPlugin for MarketplacePlugin {
                     kids.push(text("No extensions found.".into(), None));
                 }
                 for ext in &st.catalog {
-                    kids.push(build_extension_card(ext, self.host.is_installed(&ext.id)));
+                    kids.push(build_extension_card_with_state(
+                        ext,
+                        self.host.is_installed(&ext.id),
+                        st.installing.contains(&ext.id),
+                    ));
                 }
                 Some(PluginViewNode::Column {
                     gap: 0,
@@ -766,6 +836,7 @@ impl StudioPlugin for MarketplacePlugin {
                             icon_codicon: icon,
                             icon_bg: Some(bg.to_string()),
                             installed: true,
+                            installing: false,
                             click_command: Some("marketplace.openDetail".into()),
                             click_args: json!(m.id),
                             action_command: Some("marketplace.uninstall".into()),
@@ -800,7 +871,9 @@ impl StudioPlugin for MarketplacePlugin {
                     .extensions
                     .iter()
                     .filter(|e| !self.host.is_installed(&e.id))
-                    .map(|e| build_extension_card(e, false))
+                    .map(|e| {
+                        build_extension_card_with_state(e, false, st.installing.contains(&e.id))
+                    })
                     .collect();
                 Some(PluginViewNode::Column {
                     gap: 0,
@@ -818,7 +891,7 @@ mod tests {
     use super::*;
 
     const SAMPLE: &str = r#"{"schema_version":1,"public_key_b64":"AAAA","extensions":[
-        {"id":"slate.lsp-rust","name":"Rust (rust-analyzer) Language Server","publisher":"slate","description":"Rust IntelliSense","categories":["Language Servers"],"latest_version":"1.0.0","download_url":"extensions/slate.lsp-rust-1.0.0.slx","sha256":"abc"},
+        {"id":"slate.lsp-rust","name":"rust-analyzer","publisher":"slate","description":"Rust IntelliSense","categories":["Language Servers"],"latest_version":"1.0.0","download_url":"extensions/slate.lsp-rust-1.0.0.slx","sha256":"abc"},
         {"id":"slate.theme-nordic-slate","name":"Nordic Slate","publisher":"slate","description":"Dark theme","categories":["Themes"],"latest_version":"1.0.0","download_url":"extensions/slate.theme-nordic-slate-1.0.0.slx","sha256":"def"}]}"#;
 
     #[test]

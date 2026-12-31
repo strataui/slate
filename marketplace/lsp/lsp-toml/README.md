@@ -1,4 +1,4 @@
-# TOML (taplo) Language Server
+# Taplo
 
 TOML validation and formatting.
 

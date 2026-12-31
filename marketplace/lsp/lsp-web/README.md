@@ -1,4 +1,4 @@
-# JSON & CSS (Biome) Language Server
+# Biome
 
 JSON and CSS diagnostics and formatting via Biome.
 

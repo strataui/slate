@@ -1,6 +1,6 @@
 {
   "id": "slate.cpp-tools",
-  "name": "C/C++ and CMake Tools",
+  "name": "C/C++ & CMake",
   "publisher": "slate",
   "version": "1.0.0",
   "description": "CMake project outline with configure, build and clean tasks.",

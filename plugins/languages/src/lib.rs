@@ -429,7 +429,7 @@ impl HoverProvider for LocalHoverProvider {
             ("rust", "String") => "alloc::string::String — UTF-8 encoded, growable string.",
             ("go", "func") => "Declares a Go function or method receiver.",
             ("go", "goroutine") | ("go", "go") => "Spawns a lightweight concurrent goroutine.",
-            _ => "Symbol in active document (connect LSP server for full type inference).",
+            _ => "",
         };
         Some(HoverInfo {
             title: format!("{} ({})", word, self.lang),

@@ -1,4 +1,4 @@
-# C/C++ and CMake Tools
+# C/C++ & CMake
 
 CMake project outline with configure, build and clean tasks.
 

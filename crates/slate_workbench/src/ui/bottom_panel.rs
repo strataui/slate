@@ -6,7 +6,9 @@ use strata_dom::{Attribute, Event, EventType, NodeBlueprint, Tag};
 use slate_icons::{render_codicon, Codicon};
 use slate_plugin_api::ProblemSeverity;
 
-use crate::state::{BottomPanelTab, ForwardedPort, WorkbenchHandle, WorkbenchState};
+use crate::state::{
+    BottomPanelTab, ForwardedPort, LayoutDragItem, WorkbenchHandle, WorkbenchState,
+};
 use crate::terminal::{dom_key_to_pty_bytes, TerminalProfile};
 use crate::themes::WorkbenchTheme;
 
@@ -23,25 +25,21 @@ pub fn render_bottom_panel(
     let fg = theme.color("editor.foreground", "#cccccc");
     let muted = theme.color("mutedForeground", "#858585");
     let input_bg = theme.color("input.background", "#313131");
-    let input_border = theme.color("input.border", "#3c3c3c");
-    let btn_bg = theme.color("button.background", "#0078d4");
-    let err_c = theme.color("editorError.foreground", "#f14c4c");
-    let warn_c = theme.color("editorWarning.foreground", "#cca700");
 
     let (errs, warns) = wb.problem_counts();
     let total_probs = errs + warns;
 
-    // 1. Panel Header Tab Strip (`PROBLEMS`, `OUTPUT`, `DEBUG CONSOLE`, `TERMINAL`, `PORTS`)
+    // 1. Panel Header Tab Strip (reorderable & draggable to dock out)
     let mut tabs = Vec::new();
-    for tab in [
-        BottomPanelTab::Problems,
-        BottomPanelTab::Output,
-        BottomPanelTab::DebugConsole,
-        BottomPanelTab::Terminal,
-        BottomPanelTab::Ports,
-    ] {
+    let dragging_panel_tab = match wb.active_drag {
+        Some(LayoutDragItem::PanelTab(t)) => Some(t),
+        _ => None,
+    };
+    for &tab in &wb.panel_tab_order {
         let active = wb.active_panel_tab == tab;
         let h_tab = handle.clone();
+        let h_drag = handle.clone();
+        let h_drop = handle.clone();
         let badge_num = match tab {
             BottomPanelTab::Problems if total_probs > 0 => Some(total_probs),
             BottomPanelTab::Ports if !wb.forwarded_ports.is_empty() => {
@@ -63,32 +61,52 @@ pub fn render_bottom_panel(
             ));
         }
 
+        let mut attrs = vec![
+            Attribute::property("data-panel-tab", tab.title()),
+            Attribute::property("data-active", if active { "true" } else { "false" }),
+            Attribute::property("title", format!("{} — Drag to reorder or dock to sidebar", tab.title())),
+            Attribute::property(
+                "style",
+                format!(
+                    "color: {}; border-color: {};",
+                    if active { active_fg } else { inactive_fg },
+                    if active { active_border } else { "transparent" }
+                ),
+            ),
+            Attribute::event_listener(EventType::MouseDown, move |e: Event| {
+                if e.button == 0 {
+                    e.stop_propagation();
+                    let (cx, cy) = (e.client_x as f32, e.client_y as f32);
+                    h_drag.with_mut(|st| st.begin_tab_drag(LayoutDragItem::PanelTab(tab), cx, cy));
+                }
+            }),
+            Attribute::event_listener(EventType::Click, move |e: Event| {
+                e.stop_propagation();
+                h_tab.with_mut(|state| {
+                    state.end_layout_interaction();
+                    state.active_panel_tab = tab;
+                    state.terminal_focused = tab == BottomPanelTab::Terminal;
+                    if tab == BottomPanelTab::Terminal && state.terminals.is_empty() {
+                        state.spawn_terminal_with_profile(None);
+                    }
+                    state.reset_caret_blink();
+                });
+            }),
+        ];
+        if let Some(dragged) = dragging_panel_tab {
+            attrs.push(Attribute::event_listener(EventType::MouseUp, move |e: Event| {
+                e.stop_propagation();
+                h_drop.with_mut(|st| {
+                    st.reorder_panel_tab(dragged, tab);
+                    st.end_layout_interaction();
+                });
+            }));
+        }
+
         tabs.push(NodeBlueprint::element(
             Tag::Button,
             vec!["h-full px-3 flex items-center text-[11px] font-semibold tracking-wide border-0 border-b-2 bg-transparent cursor-pointer whitespace-nowrap shrink-0".to_string()],
-            vec![
-                Attribute::property("data-panel-tab", tab.title()),
-                Attribute::property("data-active", if active { "true" } else { "false" }),
-                Attribute::property(
-                    "style",
-                    format!(
-                        "color: {}; border-color: {};",
-                        if active { active_fg } else { inactive_fg },
-                        if active { active_border } else { "transparent" }
-                    ),
-                ),
-                Attribute::event_listener(EventType::Click, move |e: Event| {
-                    e.stop_propagation();
-                    h_tab.with_mut(|state| {
-                        state.active_panel_tab = tab;
-                        state.terminal_focused = tab == BottomPanelTab::Terminal;
-                        if tab == BottomPanelTab::Terminal && state.terminals.is_empty() {
-                            state.spawn_terminal_with_profile(None);
-                        }
-                        state.reset_caret_blink();
-                    });
-                }),
-            ],
+            attrs,
             tab_kids,
         ));
     }
@@ -269,7 +287,60 @@ pub fn render_bottom_panel(
     );
 
     // 3. Panel Body per active tab
-    let body = match wb.active_panel_tab {
+    let body = render_panel_tab_body(handle, wb, theme, wb.active_panel_tab);
+
+    let is_side = wb.panel_position == "left" || wb.panel_position == "right";
+    let (panel_cls, size_style) = if is_side {
+        let w = wb.bottom_panel_height.clamp(220.0, 560.0);
+        let border_cls = if wb.panel_position == "left" { "border-r" } else { "border-l" };
+        (
+            format!("h-full flex flex-col {border_cls} overflow-hidden shrink-0"),
+            format!("width: {w:.0}px; background-color: {bg}; border-color: {border}; color: {fg};"),
+        )
+    } else {
+        let height_px = if wb.bottom_panel_maximized {
+            (wb.window_height - 120.0).max(320.0)
+        } else {
+            wb.bottom_panel_height
+        };
+        let border_cls = if wb.panel_position == "top" { "border-b" } else { "border-t" };
+        (
+            format!("w-full flex flex-col {border_cls} overflow-hidden shrink-0"),
+            format!("height: {height_px:.0}px; background-color: {bg}; border-color: {border}; color: {fg};"),
+        )
+    };
+
+    NodeBlueprint::element(
+        Tag::Div,
+        vec![panel_cls],
+        vec![
+            Attribute::property("data-studio-bottom-panel", "true"),
+            Attribute::property("style", size_style),
+        ],
+        vec![header, body],
+    )
+}
+
+/// Renders the interactive content body for any [`BottomPanelTab`] (shared between Bottom Panel and
+/// Secondary Sidebar docked views).
+pub fn render_panel_tab_body(
+    handle: &WorkbenchHandle,
+    wb: &WorkbenchState,
+    theme: &WorkbenchTheme,
+    tab: BottomPanelTab,
+) -> NodeBlueprint {
+    let bg = theme.color("panel.background", "#181818");
+    let border = theme.color("panel.border", "#2b2b2b");
+    let active_border = theme.color("panelTitle.activeBorder", "#0078d4");
+    let fg = theme.color("editor.foreground", "#cccccc");
+    let muted = theme.color("mutedForeground", "#858585");
+    let input_bg = theme.color("input.background", "#313131");
+    let input_border = theme.color("input.border", "#3c3c3c");
+    let btn_bg = theme.color("button.background", "#0078d4");
+    let err_c = theme.color("editorError.foreground", "#f14c4c");
+    let warn_c = theme.color("editorWarning.foreground", "#cca700");
+
+    match tab {
         BottomPanelTab::Problems => {
             if wb.problems.is_empty() {
                 NodeBlueprint::element(
@@ -1181,26 +1252,5 @@ pub fn render_bottom_panel(
                 port_rows,
             )
         }
-    };
-
-    let height_px = if wb.bottom_panel_maximized {
-        (wb.window_height - 120.0).max(320.0)
-    } else {
-        wb.bottom_panel_height
-    };
-
-    NodeBlueprint::element(
-        Tag::Div,
-        vec!["w-full flex flex-col border-t overflow-hidden shrink-0".to_string()],
-        vec![
-            Attribute::property("data-studio-bottom-panel", "true"),
-            Attribute::property(
-                "style",
-                format!(
-                    "height: {height_px:.0}px; background-color: {bg}; border-color: {border}; color: {fg};"
-                ),
-            ),
-        ],
-        vec![header, body],
-    )
+    }
 }

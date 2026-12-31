@@ -1,4 +1,4 @@
-# Word and Line Counter
+# Word Counter
 
 Workspace word, line and character totals under Explorer.
 

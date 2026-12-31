@@ -147,6 +147,8 @@ pub enum PluginViewNode {
         #[serde(default)]
         installed: bool,
         #[serde(default)]
+        installing: bool,
+        #[serde(default)]
         click_command: Option<String>,
         #[serde(default)]
         click_args: Value,

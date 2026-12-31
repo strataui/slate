@@ -1,6 +1,6 @@
 {
   "id": "slate.word-counter",
-  "name": "Word and Line Counter",
+  "name": "Word Counter",
   "publisher": "slate",
   "version": "1.0.0",
   "description": "Workspace word, line and character totals under Explorer.",

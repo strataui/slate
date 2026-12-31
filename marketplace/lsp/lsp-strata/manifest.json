@@ -1,6 +1,6 @@
 {
   "id": "slate.lsp-strata",
-  "name": "Strata DSL Language Server",
+  "name": "Strata Language",
   "publisher": "slate",
   "version": "1.0.0",
   "description": "Language server for Strata RSX / DSL files.",

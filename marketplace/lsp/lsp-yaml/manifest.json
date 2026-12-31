@@ -1,6 +1,6 @@
 {
   "id": "slate.lsp-yaml",
-  "name": "YAML Language Server",
+  "name": "YAML Language",
   "publisher": "slate",
   "version": "1.0.0",
   "description": "YAML schema validation and completions.",

@@ -25,8 +25,8 @@ pub use settings::{SettingSchema, SettingScope, SettingType, SettingsService};
 pub use state::{
     BottomPanelTab, CommandPaletteState, ContextMenuKind, ContextMenuState, DiffLine, DiffLineKind,
     EditorGroup, EditorSplitMode, EditorTab, ExtensionDetailViewData, FloatingModalKind,
-    ForwardedPort, PaletteMode, TabContent, TerminalPaneState, TerminalTabState,
-    WorkbenchActionHook, WorkbenchHandle, WorkbenchState,
+    ForwardedPort, LayoutDragItem, PaletteMode, ResizeSash, TabContent, TerminalPaneState,
+    TerminalTabState, WorkbenchActionHook, WorkbenchHandle, WorkbenchState,
 };
 pub use terminal::{
     CellStyle, PtyTerminal, TermColor, TerminalEmulator, TerminalProfile, TerminalSnapshot,
@@ -281,6 +281,60 @@ mod tests {
 
         fs.delete("src/lib.rs").unwrap();
         assert!(!fs.exists("src/lib.rs"));
+
+        let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn test_layout_manager_sash_drag_dock_and_split() {
+        let tmp = std::env::temp_dir().join("slate_layout_mgr_test");
+        let _ = std::fs::remove_dir_all(&tmp);
+        std::fs::create_dir_all(&tmp).unwrap();
+        std::fs::write(tmp.join("a.rs"), "fn a() {}\n").unwrap();
+        std::fs::write(tmp.join("b.rs"), "fn b() {}\n").unwrap();
+
+        let mut wb = WorkbenchState::new(&tmp);
+
+        // 1. Sash resizing & clamping
+        wb.start_sash_drag(ResizeSash::PrimarySidebar, 260.0, 200.0);
+        assert!(wb.apply_sash_drag(100.0, 200.0));
+        assert_eq!(wb.primary_sidebar_width, 160.0);
+        assert!(wb.apply_sash_drag(1200.0, 200.0));
+        assert_eq!(wb.primary_sidebar_width, 600.0);
+        assert!(wb.end_layout_interaction());
+
+        wb.start_sash_drag(ResizeSash::BottomPanel, 400.0, 680.0);
+        assert!(wb.apply_sash_drag(400.0, 2000.0));
+        assert_eq!(wb.bottom_panel_height, 110.0);
+        assert!(wb.end_layout_interaction());
+
+        // 2. Docking PORTS into Secondary Sidebar and back to Panel
+        wb.dock_panel_tab_to_secondary(BottomPanelTab::Ports);
+        assert!(wb.secondary_sidebar_visible);
+        assert_eq!(wb.active_secondary_panel_tab, Some(BottomPanelTab::Ports));
+        assert!(!wb.panel_tab_order.contains(&BottomPanelTab::Ports));
+        wb.dock_panel_tab_to_panel(BottomPanelTab::Ports);
+        assert!(wb.panel_tab_order.contains(&BottomPanelTab::Ports));
+        assert!(!wb.secondary_panel_tabs.contains(&BottomPanelTab::Ports));
+
+        // 3. Reordering panel tabs
+        wb.reorder_panel_tab(BottomPanelTab::Ports, BottomPanelTab::Problems);
+        assert_eq!(wb.panel_tab_order[0], BottomPanelTab::Ports);
+
+        // 4. Drag-splitting editor tabs and resizing split ratio
+        wb.open_file("a.rs").unwrap();
+        wb.open_file("b.rs").unwrap();
+        assert_eq!(wb.groups.len(), 1);
+        let tab_idx = wb.groups[0].active_tab;
+        wb.split_and_move_editor_tab(0, tab_idx, EditorSplitMode::Horizontal);
+        assert_eq!(wb.groups.len(), 2);
+        assert_eq!(wb.split_mode, EditorSplitMode::Horizontal);
+        assert_eq!(wb.editor_group_ratios.len(), 2);
+
+        wb.start_sash_drag(ResizeSash::EditorGroupSplit(0), 600.0, 300.0);
+        assert!(wb.apply_sash_drag(700.0, 300.0));
+        assert!(wb.editor_group_ratios[0] > 0.5);
+        assert!(wb.end_layout_interaction());
 
         let _ = std::fs::remove_dir_all(&tmp);
     }

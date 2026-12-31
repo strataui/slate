@@ -1,4 +1,4 @@
-# Zig (zls) Language Server
+# zls
 
 Zig language server. Requires `zls` on your PATH.
 

@@ -7,11 +7,13 @@ use std::rc::Rc;
 use serde_json::{json, Value};
 use strata_dom::{Attribute, Event, EventType, NodeBlueprint, Tag};
 use strata_editor::{render_interactive_editor, CodeEditorOptions};
-use slate_icons::{render_codicon, render_file_icon, Codicon};
+use slate_icons::{
+    extension_icon_palette, render_codicon, render_extension_icon, render_file_icon, Codicon,
+};
 
 use crate::state::{
-    DiffLineKind, EditorGroup, EditorSplitMode, ExtensionDetailViewData, TabContent,
-    WorkbenchHandle, WorkbenchState,
+    DiffLineKind, EditorGroup, EditorSplitMode, ExtensionDetailViewData, LayoutDragItem,
+    ResizeSash, TabContent, WorkbenchHandle, WorkbenchState,
 };
 use crate::themes::WorkbenchTheme;
 use crate::ui::preferences_ui;
@@ -29,17 +31,52 @@ pub fn render_editor_groups(
         }
     };
 
-    let mut group_nodes = Vec::with_capacity(wb.groups.len());
+    let mut group_nodes = Vec::with_capacity(wb.groups.len() * 2);
     for (g_idx, group) in wb.groups.iter().enumerate() {
         let is_active_group = g_idx == wb.active_group;
-        let sep_cls = if g_idx > 0 {
-            if wb.split_mode == EditorSplitMode::Vertical {
-                "flex-1 h-0 min-h-0 min-w-0 flex flex-col overflow-hidden border-t"
+        let ratio = wb
+            .editor_group_ratios
+            .get(g_idx)
+            .copied()
+            .unwrap_or(1.0 / (wb.groups.len().max(1) as f32));
+        if g_idx > 0 {
+            let sash_idx = g_idx - 1;
+            let is_vert = wb.split_mode == EditorSplitMode::Vertical;
+            let h_sash = handle.clone();
+            let (sash_cls, cur) = if is_vert {
+                (
+                    "w-full h-[4px] shrink-0 cursor-row-resize hover:bg-[#0078d4] transition-colors",
+                    ResizeSash::EditorGroupSplit(sash_idx),
+                )
             } else {
-                "flex-1 min-h-0 min-w-0 h-full flex flex-col overflow-hidden border-l"
-            }
+                (
+                    "h-full w-[4px] shrink-0 cursor-col-resize hover:bg-[#0078d4] transition-colors",
+                    ResizeSash::EditorGroupSplit(sash_idx),
+                )
+            };
+            group_nodes.push(NodeBlueprint::element(
+                Tag::Div,
+                vec![sash_cls.to_string()],
+                vec![
+                    Attribute::property("data-sash", format!("editor-split-{sash_idx}")),
+                    Attribute::property("style", format!("background-color: {border};")),
+                    Attribute::event_listener(EventType::MouseDown, move |e: Event| {
+                        if e.button == 0 {
+                            e.stop_propagation();
+                            e.prevent_default();
+                            let (cx, cy) = (e.client_x as f32, e.client_y as f32);
+                            h_sash.with_mut(|st| st.start_sash_drag(cur, cx, cy));
+                        }
+                    }),
+                ],
+                Vec::new(),
+            ));
+        }
+
+        let sep_cls = if wb.split_mode == EditorSplitMode::Vertical {
+            "min-h-0 min-w-0 w-full flex flex-col overflow-hidden"
         } else {
-            "flex-1 min-h-0 min-w-0 h-full flex flex-col overflow-hidden"
+            "min-h-0 min-w-0 h-full flex flex-col overflow-hidden"
         };
 
         group_nodes.push(NodeBlueprint::element(
@@ -47,7 +84,10 @@ pub fn render_editor_groups(
             vec![sep_cls.to_string()],
             vec![
                 Attribute::property("data-editor-group", g_idx.to_string()),
-                Attribute::property("style", format!("border-color: {border};")),
+                Attribute::property(
+                    "style",
+                    format!("border-color: {border}; flex-grow: {ratio:.4}; flex-basis: 0px;"),
+                ),
             ],
             vec![render_single_group(
                 handle,
@@ -156,55 +196,88 @@ fn render_single_group(
 
         let h_tab_ctx = handle.clone();
         let h_mid_close = handle.clone();
+        let h_tab_drag = handle.clone();
+        let h_tab_drop = handle.clone();
+        let dragging_editor_tab = match wb.active_drag {
+            Some(LayoutDragItem::EditorTab {
+                group_idx: fg,
+                tab_idx: ft,
+            }) => Some((fg, ft)),
+            _ => None,
+        };
+        let mut tab_attrs = vec![
+            Attribute::property("data-editor-tab", tab.id.clone()),
+            Attribute::property("data-active", if is_active { "true" } else { "false" }),
+            Attribute::property("style", style),
+            Attribute::event_listener(EventType::MouseDown, move |e: Event| {
+                if e.button == 1 {
+                    e.stop_propagation();
+                    e.prevent_default();
+                    h_mid_close.with_mut(|state| state.close_tab(group_idx, t_idx));
+                } else if e.button == 2 {
+                    e.stop_propagation();
+                    h_tab_ctx.with_mut(|st| {
+                        st.dismiss_menus();
+                        st.context_menu = Some(crate::state::ContextMenuState {
+                            x: e.client_x as f32,
+                            y: e.client_y as f32,
+                            kind: crate::state::ContextMenuKind::Tab {
+                                group_idx,
+                                tab_idx: t_idx,
+                            },
+                        });
+                    });
+                } else if e.button == 0 {
+                    let (cx, cy) = (e.client_x as f32, e.client_y as f32);
+                    h_tab_drag.with_mut(|st| {
+                        st.begin_tab_drag(
+                            LayoutDragItem::EditorTab {
+                                group_idx,
+                                tab_idx: t_idx,
+                            },
+                            cx,
+                            cy,
+                        );
+                    });
+                }
+            }),
+            Attribute::event_listener(EventType::Click, move |e: Event| {
+                e.stop_propagation();
+                if e.button != 0 {
+                    return;
+                }
+                h_select.with_mut(|state| {
+                    state.end_layout_interaction();
+                    state.active_group = group_idx;
+                    if let Some(g) = state.groups.get_mut(group_idx) {
+                        g.active_tab = t_idx;
+                    }
+                    state.sync_active_editor_context();
+                });
+            }),
+        ];
+        if let Some((fg, ft)) = dragging_editor_tab {
+            tab_attrs.push(Attribute::event_listener(EventType::MouseUp, move |e: Event| {
+                e.stop_propagation();
+                h_tab_drop.with_mut(|st| {
+                    st.move_editor_tab_to_group(fg, ft, group_idx, Some(t_idx));
+                    st.end_layout_interaction();
+                });
+            }));
+        }
         tab_nodes.push(NodeBlueprint::element(
             Tag::Div,
             vec![
                 "h-full px-3 flex items-center cursor-pointer select-none shrink-0"
                     .to_string(),
             ],
-            vec![
-                Attribute::property("data-editor-tab", tab.id.clone()),
-                Attribute::property("data-active", if is_active { "true" } else { "false" }),
-                Attribute::property("style", style),
-                Attribute::event_listener(EventType::MouseDown, move |e: Event| {
-                    if e.button == 1 {
-                        e.stop_propagation();
-                        e.prevent_default();
-                        h_mid_close.with_mut(|state| state.close_tab(group_idx, t_idx));
-                    } else if e.button == 2 {
-                        e.stop_propagation();
-                        h_tab_ctx.with_mut(|st| {
-                            st.dismiss_menus();
-                            st.context_menu = Some(crate::state::ContextMenuState {
-                                x: e.client_x as f32,
-                                y: e.client_y as f32,
-                                kind: crate::state::ContextMenuKind::Tab {
-                                    group_idx,
-                                    tab_idx: t_idx,
-                                },
-                            });
-                        });
-                    }
-                }),
-                Attribute::event_listener(EventType::Click, move |e: Event| {
-                    e.stop_propagation();
-                    if e.button != 0 {
-                        return;
-                    }
-                    h_select.with_mut(|state| {
-                        state.active_group = group_idx;
-                        if let Some(g) = state.groups.get_mut(group_idx) {
-                            g.active_tab = t_idx;
-                        }
-                        state.sync_active_editor_context();
-                    });
-                }),
-            ],
+            tab_attrs,
             tab_kids,
         ));
     }
 
     let h_split = handle.clone();
+    let h_split_down = handle.clone();
     let visible_tabs = if wb.tab_bar_mode == "single" {
         tab_nodes
             .into_iter()
@@ -242,18 +315,32 @@ fn render_single_group(
                 if wb.editor_actions_position == "hidden" {
                     Vec::new()
                 } else {
-                    vec![NodeBlueprint::element(
-                        Tag::Button,
-                        vec!["w-6 h-6 rounded flex items-center justify-center border-0 bg-transparent cursor-pointer hover:bg-[#2a2d2e]".to_string()],
-                        vec![
-                            Attribute::property("title", "Split Editor Right (Ctrl+\\)"),
-                            Attribute::event_listener(EventType::Click, move |e: Event| {
-                                e.stop_propagation();
-                                h_split.exec("workbench.action.splitEditorRight", Value::Null);
-                            }),
-                        ],
-                        vec![render_codicon(Codicon::SplitHorizontal, 14.0, Some(inactive_tab_fg))],
-                    )]
+                    vec![
+                        NodeBlueprint::element(
+                            Tag::Button,
+                            vec!["w-6 h-6 rounded flex items-center justify-center border-0 bg-transparent cursor-pointer hover:bg-[#2a2d2e]".to_string()],
+                            vec![
+                                Attribute::property("title", "Split Editor Right (Ctrl+\\)"),
+                                Attribute::event_listener(EventType::Click, move |e: Event| {
+                                    e.stop_propagation();
+                                    h_split.exec("workbench.action.splitEditorRight", Value::Null);
+                                }),
+                            ],
+                            vec![render_codicon(Codicon::SplitHorizontal, 14.0, Some(inactive_tab_fg))],
+                        ),
+                        NodeBlueprint::element(
+                            Tag::Button,
+                            vec!["w-6 h-6 rounded flex items-center justify-center border-0 bg-transparent cursor-pointer hover:bg-[#2a2d2e]".to_string()],
+                            vec![
+                                Attribute::property("title", "Split Editor Down"),
+                                Attribute::event_listener(EventType::Click, move |e: Event| {
+                                    e.stop_propagation();
+                                    h_split_down.exec("workbench.action.splitEditorDown", Value::Null);
+                                }),
+                            ],
+                            vec![render_codicon(Codicon::SplitVertical, 14.0, Some(inactive_tab_fg))],
+                        ),
+                    ]
                 },
             ),
         ],
@@ -338,6 +425,12 @@ fn render_single_group(
                 let h_change = handle.clone();
                 let h_ctx = handle.clone();
                 let h_focus = handle.clone();
+                let h_def = handle.clone();
+                let abs_path = if std::path::Path::new(rel_path).is_absolute() {
+                    std::path::PathBuf::from(rel_path)
+                } else {
+                    std::path::Path::new(wb.workspace_fs.root_path()).join(rel_path)
+                };
 
                 let opts = CodeEditorOptions {
                     show_line_numbers: true,
@@ -353,6 +446,14 @@ fn render_single_group(
                     cursor_style,
                     theme: Some(theme.to_editor_theme()),
                     class: "flex-1 h-0 min-h-0 rounded-none border-0".to_string(),
+                    language_registry: Some(wb.languages.clone()),
+                    document_uri: Some(format!("file://{}", abs_path.display())),
+                    workspace_root: Some(wb.workspace_fs.root_path().to_string()),
+                    on_goto_definition: Some(Rc::new(move |loc| {
+                        h_def.with_mut(|st| {
+                            let _ = st.open_location(&loc);
+                        });
+                    })),
                     on_change: Some(Rc::new(move |_| {
                         h_change.with_mut(|st| {
                             st.terminal_focused = false;
@@ -531,9 +632,76 @@ fn render_single_group(
         ));
     }
 
+    if let Some(LayoutDragItem::EditorTab {
+        group_idx: fg,
+        tab_idx: ft,
+    }) = wb.active_drag
+    {
+        let drop_zone = |label: &str, attr: &str, on_drop: Box<dyn Fn()>| {
+            NodeBlueprint::element(
+                Tag::Div,
+                vec!["flex-1 h-[36px] rounded border border-dashed flex items-center justify-center text-[11px] font-semibold cursor-pointer hover:bg-[#0078d4]/35".to_string()],
+                vec![
+                    Attribute::property("data-drop-zone", attr),
+                    Attribute::property(
+                        "style",
+                        "background-color: rgba(0, 120, 212, 0.18); border-color: #0078d4; color: #ffffff;",
+                    ),
+                    Attribute::event_listener(EventType::MouseUp, move |e: Event| {
+                        e.stop_propagation();
+                        on_drop();
+                    }),
+                ],
+                vec![NodeBlueprint::text(label)],
+            )
+        };
+        let mut zones = Vec::new();
+        if fg != group_idx {
+            let h_mv = handle.clone();
+            zones.push(drop_zone(
+                "Move Tab Here",
+                "move-editor-tab",
+                Box::new(move || {
+                    h_mv.with_mut(|st| {
+                        st.move_editor_tab_to_group(fg, ft, group_idx, None);
+                        st.end_layout_interaction();
+                    });
+                }),
+            ));
+        }
+        let h_sr = handle.clone();
+        zones.push(drop_zone(
+            "Split Right",
+            "split-editor-right",
+            Box::new(move || {
+                h_sr.with_mut(|st| {
+                    st.split_and_move_editor_tab(fg, ft, EditorSplitMode::Horizontal);
+                    st.end_layout_interaction();
+                });
+            }),
+        ));
+        let h_sd = handle.clone();
+        zones.push(drop_zone(
+            "Split Down",
+            "split-editor-down",
+            Box::new(move || {
+                h_sd.with_mut(|st| {
+                    st.split_and_move_editor_tab(fg, ft, EditorSplitMode::Vertical);
+                    st.end_layout_interaction();
+                });
+            }),
+        ));
+        group_children.push(NodeBlueprint::element(
+            Tag::Div,
+            vec!["absolute top-[38px] left-3 right-3 z-40 flex items-center gap-2 p-2 rounded shadow-xl".to_string()],
+            vec![Attribute::property("style", "background-color: rgba(24, 24, 24, 0.92);")],
+            zones,
+        ));
+    }
+
     NodeBlueprint::element(
         Tag::Div,
-        vec!["flex-1 h-0 min-h-0 min-w-0 flex flex-col overflow-hidden".to_string()],
+        vec!["flex-1 h-0 min-h-0 min-w-0 flex flex-col overflow-hidden relative".to_string()],
         Vec::new(),
         group_children,
     )
@@ -1067,16 +1235,19 @@ fn render_extension_detail(
                     format!("background-color: {card_bg}; border-color: {border};"),
                 )],
                 vec![
-                    // 64x64 rounded icon tile
-                    NodeBlueprint::element(
-                        Tag::Div,
-                        vec!["w-[68px] h-[68px] rounded-[10px] border flex items-center justify-center shrink-0".to_string()],
-                        vec![Attribute::property(
-                            "style",
-                            format!("background-color: #1e2a38; border-color: {accent};"),
-                        )],
-                        vec![render_codicon(Codicon::Extensions, 34.0, Some("#3794ff"))],
-                    ),
+                    // 64x64 rounded vector icon tile
+                    {
+                        let icon_pal = extension_icon_palette(&data.id);
+                        NodeBlueprint::element(
+                            Tag::Div,
+                            vec!["w-[68px] h-[68px] rounded-[12px] border flex items-center justify-center shrink-0".to_string()],
+                            vec![Attribute::property(
+                                "style",
+                                format!("background-color: {}; border-color: {};", icon_pal.bg, icon_pal.border),
+                            )],
+                            vec![render_extension_icon(&data.id, 38.0)],
+                        )
+                    },
                     // Title, Publisher, Version, Description, Actions
                     NodeBlueprint::element(
                         Tag::Div,
@@ -1117,7 +1288,7 @@ fn render_extension_detail(
                                         vec![NodeBlueprint::text(if installed {
                                             "INSTALLED"
                                         } else {
-                                            "ED25519 VERIFIED"
+                                            "VERIFIED"
                                         })],
                                     ),
                                 ],
@@ -1526,7 +1697,7 @@ fn render_welcome_page(
                             walkthrough_card(
                                 Codicon::Extensions,
                                 "Install Signed .slx Extensions",
-                                "Browse the Go Extension Registry to hot-install Ed25519-verified WASM, Theme, and Language packs live.",
+                                "Browse the online Marketplace to install language servers, themes, and tools live.",
                                 35,
                                 "workbench.view.extensions",
                             ),

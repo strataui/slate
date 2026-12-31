@@ -1,4 +1,4 @@
-# Java (jdtls) Language Server
+# jdtls
 
 Eclipse JDT language server. Requires `jdtls` on your PATH.
 

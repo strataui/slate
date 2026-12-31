@@ -1,4 +1,4 @@
-# C# (csharp-ls) Language Server
+# csharp-ls
 
 C# language server installed as a .NET tool.
 

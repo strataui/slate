@@ -1,4 +1,4 @@
-# Nix (nil) Language Server
+# nil
 
 Nix language server. Requires `nil` on your PATH.
 

@@ -1,6 +1,6 @@
 {
   "id": "slate.lsp-toml",
-  "name": "TOML (taplo) Language Server",
+  "name": "Taplo",
   "publisher": "slate",
   "version": "1.0.0",
   "description": "TOML validation and formatting.",

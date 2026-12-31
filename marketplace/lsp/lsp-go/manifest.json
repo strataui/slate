@@ -1,6 +1,6 @@
 {
   "id": "slate.lsp-go",
-  "name": "Go (gopls) Language Server",
+  "name": "gopls",
   "publisher": "slate",
   "version": "1.0.0",
   "description": "Official Go language server.",

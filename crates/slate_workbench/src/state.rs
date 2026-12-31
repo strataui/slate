@@ -70,6 +70,22 @@ pub enum EditorSplitMode {
     Vertical,
 }
 
+/// Interactive drag-and-drop payload in the workbench layout manager.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LayoutDragItem {
+    PanelTab(BottomPanelTab),
+    EditorTab { group_idx: usize, tab_idx: usize },
+}
+
+/// Interactive splitter sash currently being dragged to resize panels/groups.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ResizeSash {
+    PrimarySidebar,
+    SecondarySidebar,
+    BottomPanel,
+    EditorGroupSplit(usize),
+}
+
 /// Interactive Command Palette / Quick Open / Picker mode.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PaletteMode {
@@ -382,7 +398,16 @@ pub struct WorkbenchState {
     pub zoom_level: i32,
     pub active_activity_id: String,
     pub active_panel_tab: BottomPanelTab,
+    pub panel_tab_order: Vec<BottomPanelTab>,
+    pub secondary_panel_tabs: Vec<BottomPanelTab>,
+    pub active_secondary_panel_tab: Option<BottomPanelTab>,
     pub collapsed_views: HashSet<String>,
+
+    // Interactive Drag & Resize Layout Manager
+    pub pending_drag: Option<(LayoutDragItem, f32, f32)>,
+    pub active_drag: Option<LayoutDragItem>,
+    pub active_sash: Option<(ResizeSash, f32, f32)>,
+    pub editor_group_ratios: Vec<f32>,
 
     // Editor Preferences, Caret Blink & History
     pub caret_blink_visible: bool,
@@ -533,7 +558,20 @@ impl WorkbenchState {
             zoom_level: 0,
             active_activity_id: "explorer".to_string(),
             active_panel_tab: BottomPanelTab::Terminal,
+            panel_tab_order: vec![
+                BottomPanelTab::Problems,
+                BottomPanelTab::Output,
+                BottomPanelTab::DebugConsole,
+                BottomPanelTab::Terminal,
+                BottomPanelTab::Ports,
+            ],
+            secondary_panel_tabs: Vec::new(),
+            active_secondary_panel_tab: None,
             collapsed_views: HashSet::new(),
+            pending_drag: None,
+            active_drag: None,
+            active_sash: None,
+            editor_group_ratios: vec![1.0],
             caret_blink_visible: true,
             last_caret_activity: Instant::now(),
             auto_save: false,
@@ -826,6 +864,7 @@ impl WorkbenchState {
             probs.extend(plugin.problems());
         }
         // Also collect syntax/LSP diagnostics from currently open code editor tabs.
+        let plugin_probs = std::mem::take(&mut probs);
         for g in &self.groups {
             for tab in &g.tabs {
                 if let TabContent::Code {
@@ -861,8 +900,21 @@ impl WorkbenchState {
                 }
             }
         }
+        // Merge plugin-reported problems, skipping ones an open editor tab already reports.
+        let mut merged = probs;
+        for pp in plugin_probs {
+            let dup = merged.iter().any(|t| {
+                t.line == pp.line
+                    && t.col == pp.col
+                    && t.message == pp.message
+                    && (pp.file_path.ends_with(&t.file_path) || t.file_path.ends_with(&pp.file_path))
+            });
+            if !dup {
+                merged.push(pp);
+            }
+        }
         self.status_items = items;
-        self.problems = probs;
+        self.problems = merged;
     }
 
     /// Appends a timestamped log line to an Output channel.
@@ -1154,6 +1206,20 @@ impl WorkbenchState {
         }
 
         let content = self.workspace_fs.read_file(&normalized)?;
+        self.open_loaded_file(normalized, content)
+    }
+
+    fn open_loaded_file(&mut self, key_path: String, content: String) -> Result<(), String> {
+        let group_idx = self.active_group.min(self.groups.len().saturating_sub(1));
+        if let Some(pos) = self.groups[group_idx]
+            .tabs
+            .iter()
+            .position(|t| t.rel_path() == Some(key_path.as_str()))
+        {
+            self.groups[group_idx].active_tab = pos;
+            self.sync_active_editor_context();
+            return Ok(());
+        }
         let eol = if content.contains("\r\n") {
             "CRLF".to_string()
         } else {
@@ -1161,7 +1227,7 @@ impl WorkbenchState {
         };
         let normalized_text = content.replace("\r\n", "\n");
 
-        let lang_id = self.languages.detect_language(&normalized);
+        let lang_id = self.languages.detect_language(&key_path);
         let lang_cfg = self.languages.config_for(&lang_id);
         let provider = self.languages.create_syntax_provider(&lang_id);
 
@@ -1186,10 +1252,10 @@ impl WorkbenchState {
         }
 
         let saved_revision = handle.with_editor(|ed| ed.edit_revision());
-        let title = std::path::Path::new(&normalized)
+        let title = std::path::Path::new(&key_path)
             .file_name()
             .and_then(|s| s.to_str())
-            .unwrap_or(&normalized)
+            .unwrap_or(&key_path)
             .to_string();
 
         // Replace solitary Welcome tab cleanly when opening the first real file.
@@ -1199,11 +1265,11 @@ impl WorkbenchState {
         }
 
         group.tabs.push(EditorTab {
-            id: format!("file:{normalized}"),
+            id: format!("file:{key_path}"),
             title,
-            icon_path: Some(normalized.clone()),
+            icon_path: Some(key_path.clone()),
             content: TabContent::Code {
-                rel_path: normalized.clone(),
+                rel_path: key_path.clone(),
                 handle,
                 saved_revision,
                 eol,
@@ -1212,14 +1278,14 @@ impl WorkbenchState {
         });
         group.active_tab = group.tabs.len() - 1;
 
-        self.recent_files.retain(|p| p != &normalized);
-        self.recent_files.insert(0, normalized.clone());
+        self.recent_files.retain(|p| p != &key_path);
+        self.recent_files.insert(0, key_path.clone());
         if self.recent_files.len() > 20 {
             self.recent_files.truncate(20);
         }
 
-        if self.nav_history.last().map(String::as_str) != Some(normalized.as_str()) {
-            self.nav_history.push(normalized);
+        if self.nav_history.last().map(String::as_str) != Some(key_path.as_str()) {
+            self.nav_history.push(key_path);
             self.nav_index = self.nav_history.len().saturating_sub(1);
         }
 
@@ -1231,6 +1297,11 @@ impl WorkbenchState {
     /// Opens a file and jumps the primary cursor to 0-indexed `(line, col)`.
     pub fn open_file_at(&mut self, rel_path: &str, line: usize, col: usize) -> Result<(), String> {
         self.open_file(rel_path)?;
+        self.jump_active_cursor(line, col);
+        Ok(())
+    }
+
+    fn jump_active_cursor(&mut self, line: usize, col: usize) {
         if let Some(handle) = self.active_code_handle() {
             handle.with_editor_mut(|ed| {
                 let clamped_line = line.min(ed.line_count().saturating_sub(1));
@@ -1240,7 +1311,32 @@ impl WorkbenchState {
                 ed.ensure_cursor_visible();
             });
         }
+    }
+
+    /// Opens a file by filesystem path (workspace-relative if inside the workspace, or external
+    /// read-only/source path such as standard library / dependency headers) and jumps to `(line, col)`.
+    pub fn open_external_file_at(
+        &mut self,
+        abs_path: &std::path::Path,
+        line: usize,
+        col: usize,
+    ) -> Result<(), String> {
+        let root = std::path::Path::new(self.workspace_fs.root_path());
+        if let Ok(rel) = abs_path.strip_prefix(root) {
+            return self.open_file_at(&rel.to_string_lossy(), line, col);
+        }
+        let content = std::fs::read_to_string(abs_path)
+            .map_err(|e| format!("Cannot open {}: {e}", abs_path.display()))?;
+        self.open_loaded_file(abs_path.to_string_lossy().into_owned(), content)?;
+        self.jump_active_cursor(line, col);
         Ok(())
+    }
+
+    /// Opens a Go-to-Definition [`strata_editor::SourceLocation`] (`file://...` URI).
+    pub fn open_location(&mut self, loc: &strata_editor::SourceLocation) -> Result<(), String> {
+        let raw = loc.uri.strip_prefix("file://").unwrap_or(&loc.uri);
+        let decoded = decode_file_uri_path(raw);
+        self.open_external_file_at(std::path::Path::new(&decoded), loc.line, loc.col)
     }
 
     /// Creates a new untitled code tab in the active group.
@@ -1501,7 +1597,16 @@ pub fn process_metric(frame: &TelemetryFrame) -> f64 {\n\
                 active_tab: 0,
             });
         }
+        self.sync_group_ratios();
         self.active_group = 1;
+    }
+
+    /// Ensures `editor_group_ratios` matches `self.groups.len()` and sums to ~1.0.
+    pub fn sync_group_ratios(&mut self) {
+        let n = self.groups.len().max(1);
+        if self.editor_group_ratios.len() != n {
+            self.editor_group_ratios = vec![1.0 / n as f32; n];
+        }
     }
 
     /// Closes a specific tab in `group_idx`, collapsing empty split groups automatically.
@@ -1524,8 +1629,10 @@ pub fn process_metric(frame: &TelemetryFrame) -> f64 {\n\
         }
         if self.groups.len() > 1 && self.groups[group_idx].tabs.is_empty() {
             self.groups.remove(group_idx);
-            self.split_mode = EditorSplitMode::Single;
-            self.active_group = 0;
+            if self.groups.len() == 1 {
+                self.split_mode = EditorSplitMode::Single;
+            }
+            self.active_group = self.active_group.min(self.groups.len().saturating_sub(1));
         } else if self.groups.len() == 1 && self.groups[0].tabs.is_empty() {
             self.groups[0].tabs.push(EditorTab {
                 id: "welcome".to_string(),
@@ -1535,6 +1642,284 @@ pub fn process_metric(frame: &TelemetryFrame) -> f64 {\n\
             });
             self.groups[0].active_tab = 0;
         }
+        self.sync_group_ratios();
+        self.sync_active_editor_context();
+    }
+
+    /// Begins a deferred tab drag (promotes to visual `active_drag` after 6px pointer motion).
+    pub fn begin_tab_drag(&mut self, item: LayoutDragItem, x: f32, y: f32) {
+        self.pending_drag = Some((item, x, y));
+    }
+
+    /// Promotes `pending_drag` to `active_drag` once pointer motion exceeds 6px. Returns `true`
+    /// when a repaint is needed.
+    pub fn promote_pending_drag(&mut self, x: f32, y: f32) -> bool {
+        if let Some((item, sx, sy)) = self.pending_drag {
+            if (x - sx).hypot(y - sy) > 6.0 {
+                self.pending_drag = None;
+                self.active_drag = Some(item);
+                return true;
+            }
+        }
+        false
+    }
+
+    /// Starts dragging a resize sash between workbench panes or split editor groups.
+    pub fn start_sash_drag(&mut self, sash: ResizeSash, x: f32, y: f32) {
+        let (anchor, initial) = match sash {
+            ResizeSash::PrimarySidebar => (x, self.primary_sidebar_width),
+            ResizeSash::SecondarySidebar => (x, self.secondary_sidebar_width),
+            ResizeSash::BottomPanel => {
+                let is_vert = self.panel_position == "left" || self.panel_position == "right";
+                (if is_vert { x } else { y }, self.bottom_panel_height)
+            }
+            ResizeSash::EditorGroupSplit(idx) => {
+                self.sync_group_ratios();
+                let anchor = if self.split_mode == EditorSplitMode::Vertical { y } else { x };
+                (anchor, self.editor_group_ratios.get(idx).copied().unwrap_or(0.5))
+            }
+        };
+        self.active_sash = Some((sash, anchor, initial));
+    }
+
+    /// Applies pointer movement during an active resize sash drag.
+    pub fn apply_sash_drag(&mut self, x: f32, y: f32) -> bool {
+        let Some((sash, start_coord, start_val)) = self.active_sash else {
+            return false;
+        };
+        match sash {
+            ResizeSash::PrimarySidebar => {
+                let delta = if self.primary_sidebar_right {
+                    start_coord - x
+                } else {
+                    x - start_coord
+                };
+                self.primary_sidebar_width = (start_val + delta).clamp(160.0, 600.0);
+            }
+            ResizeSash::SecondarySidebar => {
+                let delta = if self.primary_sidebar_right {
+                    x - start_coord
+                } else {
+                    start_coord - x
+                };
+                self.secondary_sidebar_width = (start_val + delta).clamp(160.0, 600.0);
+            }
+            ResizeSash::BottomPanel => {
+                let max_h = (self.window_height - 140.0).max(200.0);
+                let new_h = match self.panel_position.as_str() {
+                    "top" => start_val + (y - start_coord),
+                    "left" => start_val + (x - start_coord),
+                    "right" => start_val + (start_coord - x),
+                    _ => start_val + (start_coord - y),
+                };
+                self.bottom_panel_height = new_h.clamp(110.0, max_h);
+                self.bottom_panel_maximized = false;
+                self.resize_all_terminals();
+            }
+            ResizeSash::EditorGroupSplit(idx) => {
+                self.sync_group_ratios();
+                if idx + 1 < self.editor_group_ratios.len() {
+                    let is_vert = self.split_mode == EditorSplitMode::Vertical;
+                    let total_span = if is_vert {
+                        (self.window_height - 200.0).max(240.0)
+                    } else {
+                        (self.window_width - self.primary_sidebar_width - 120.0).max(320.0)
+                    };
+                    let coord = if is_vert { y } else { x };
+                    let pair_sum = self.editor_group_ratios[idx] + self.editor_group_ratios[idx + 1];
+                    let delta_ratio = (coord - start_coord) / total_span;
+                    let new_left = (start_val + delta_ratio).clamp(0.15, (pair_sum - 0.15).max(0.15));
+                    self.editor_group_ratios[idx] = new_left;
+                    self.editor_group_ratios[idx + 1] = (pair_sum - new_left).max(0.15);
+                }
+            }
+        }
+        true
+    }
+
+    /// Docks a bottom/side panel tab (e.g. `Ports`, `Problems`, `Terminal`) into the Secondary Sidebar.
+    pub fn dock_panel_tab_to_secondary(&mut self, tab: BottomPanelTab) {
+        self.panel_tab_order.retain(|&t| t != tab);
+        if !self.secondary_panel_tabs.contains(&tab) {
+            self.secondary_panel_tabs.push(tab);
+        }
+        self.active_secondary_panel_tab = Some(tab);
+        self.secondary_sidebar_visible = true;
+        if self.active_panel_tab == tab {
+            if let Some(&next) = self.panel_tab_order.first() {
+                self.active_panel_tab = next;
+            }
+        }
+        if self.panel_tab_order.is_empty() {
+            self.bottom_panel_visible = false;
+        }
+        self.resize_all_terminals();
+    }
+
+    /// Moves a panel tab back from the Secondary Sidebar into the main Panel.
+    pub fn dock_panel_tab_to_panel(&mut self, tab: BottomPanelTab) {
+        self.secondary_panel_tabs.retain(|&t| t != tab);
+        if self.active_secondary_panel_tab == Some(tab) {
+            self.active_secondary_panel_tab = self.secondary_panel_tabs.first().copied();
+        }
+        if !self.panel_tab_order.contains(&tab) {
+            self.panel_tab_order.push(tab);
+        }
+        self.active_panel_tab = tab;
+        self.bottom_panel_visible = true;
+        self.resize_all_terminals();
+    }
+
+    /// Reorders `dragged` to the position of `target` inside the Panel tab strip.
+    pub fn reorder_panel_tab(&mut self, dragged: BottomPanelTab, target: BottomPanelTab) {
+        if dragged == target {
+            return;
+        }
+        self.secondary_panel_tabs.retain(|&t| t != dragged);
+        if self.active_secondary_panel_tab == Some(dragged) {
+            self.active_secondary_panel_tab = self.secondary_panel_tabs.first().copied();
+        }
+        self.panel_tab_order.retain(|&t| t != dragged);
+        if let Some(pos) = self.panel_tab_order.iter().position(|&t| t == target) {
+            self.panel_tab_order.insert(pos, dragged);
+        } else {
+            self.panel_tab_order.push(dragged);
+        }
+        self.active_panel_tab = dragged;
+        self.bottom_panel_visible = true;
+    }
+
+    /// Moves an editor tab from `(from_g, from_t)` to `to_g` (optionally at `insert_at`).
+    pub fn move_editor_tab_to_group(
+        &mut self,
+        from_g: usize,
+        from_t: usize,
+        to_g: usize,
+        insert_at: Option<usize>,
+    ) {
+        if from_g >= self.groups.len() || to_g >= self.groups.len() {
+            return;
+        }
+        if from_t >= self.groups[from_g].tabs.len() {
+            return;
+        }
+        let tab = self.groups[from_g].tabs.remove(from_t);
+        if from_g == to_g {
+            let dest = insert_at
+                .map(|i| i.min(self.groups[to_g].tabs.len()))
+                .unwrap_or(self.groups[to_g].tabs.len());
+            self.groups[to_g].tabs.insert(dest, tab);
+            self.groups[to_g].active_tab = dest;
+            self.active_group = to_g;
+            self.sync_active_editor_context();
+            return;
+        }
+        if !self.groups[from_g].tabs.is_empty()
+            && self.groups[from_g].active_tab >= self.groups[from_g].tabs.len()
+        {
+            self.groups[from_g].active_tab = self.groups[from_g].tabs.len() - 1;
+        }
+        let dest = insert_at
+            .map(|i| i.min(self.groups[to_g].tabs.len()))
+            .unwrap_or(self.groups[to_g].tabs.len());
+        self.groups[to_g].tabs.insert(dest, tab);
+        self.groups[to_g].active_tab = dest;
+
+        let mut target_idx = to_g;
+        if self.groups[from_g].tabs.is_empty() && self.groups.len() > 1 {
+            self.groups.remove(from_g);
+            if from_g < target_idx {
+                target_idx -= 1;
+            }
+            if self.groups.len() == 1 {
+                self.split_mode = EditorSplitMode::Single;
+            }
+        }
+        self.active_group = target_idx.min(self.groups.len().saturating_sub(1));
+        self.sync_group_ratios();
+        self.sync_active_editor_context();
+    }
+
+    /// Splits or creates a new editor group in `mode` and moves `(from_g, from_t)` into it.
+    pub fn split_and_move_editor_tab(
+        &mut self,
+        from_g: usize,
+        from_t: usize,
+        mode: EditorSplitMode,
+    ) {
+        if from_g >= self.groups.len() || from_t >= self.groups[from_g].tabs.len() {
+            return;
+        }
+        self.split_mode = mode;
+        if self.groups[from_g].tabs.len() == 1 && self.groups.len() > 1 {
+            self.active_group = from_g;
+            self.sync_group_ratios();
+            return;
+        }
+        let tab = if self.groups[from_g].tabs.len() > 1 {
+            let t = self.groups[from_g].tabs.remove(from_t);
+            if self.groups[from_g].active_tab >= self.groups[from_g].tabs.len() {
+                self.groups[from_g].active_tab = self.groups[from_g].tabs.len() - 1;
+            }
+            t
+        } else {
+            self.groups[from_g].tabs[from_t].clone()
+        };
+        self.groups.push(EditorGroup {
+            tabs: vec![tab],
+            active_tab: 0,
+        });
+        self.active_group = self.groups.len() - 1;
+        self.sync_group_ratios();
+        self.sync_active_editor_context();
+    }
+
+    /// Completes any active drag-and-drop or resize sash gesture cleanly.
+    pub fn end_layout_interaction(&mut self) -> bool {
+        let had = self.pending_drag.is_some()
+            || self.active_drag.is_some()
+            || self.active_sash.is_some();
+        self.pending_drag = None;
+        self.active_drag = None;
+        self.active_sash = None;
+        if had {
+            self.resize_all_terminals();
+        }
+        had
+    }
+
+    /// Restores all sidebars, panels, docked tabs, and split ratios to defaults.
+    pub fn reset_layout(&mut self) {
+        self.menu_bar_visible = true;
+        self.primary_sidebar_visible = true;
+        self.primary_sidebar_right = false;
+        self.primary_sidebar_width = 260.0;
+        self.secondary_sidebar_visible = false;
+        self.secondary_sidebar_width = 240.0;
+        self.bottom_panel_visible = true;
+        self.bottom_panel_height = 220.0;
+        self.bottom_panel_maximized = false;
+        self.activity_bar_position = "default".to_string();
+        self.panel_position = "bottom".to_string();
+        self.panel_alignment = "center".to_string();
+        self.tab_bar_mode = "multiple".to_string();
+        self.editor_actions_position = "tabBar".to_string();
+        self.zen_mode = false;
+        self.centered_layout = false;
+        self.panel_tab_order = vec![
+            BottomPanelTab::Problems,
+            BottomPanelTab::Output,
+            BottomPanelTab::DebugConsole,
+            BottomPanelTab::Terminal,
+            BottomPanelTab::Ports,
+        ];
+        self.secondary_panel_tabs.clear();
+        self.active_secondary_panel_tab = None;
+        self.pending_drag = None;
+        self.active_drag = None;
+        self.active_sash = None;
+        self.sync_group_ratios();
+        self.resize_all_terminals();
         self.sync_active_editor_context();
     }
 
@@ -1676,8 +2061,8 @@ pub fn process_metric(frame: &TelemetryFrame) -> f64 {\n\
         } else {
             self.bottom_panel_height
         };
-        // Subtract panel header (32px) + padding (14px)
-        let term_area_h = (panel_h - 46.0).max(90.0);
+        // Subtract panel header (35px) + pane padding (12px) + top border/margin (6px)
+        let term_area_h = (panel_h - 53.0).max(90.0);
 
         let font_size = self
             .settings
@@ -2251,20 +2636,7 @@ pub fn process_metric(frame: &TelemetryFrame) -> f64 {\n\
                 return Ok(json!(self.customize_layout_open));
             }
             "workbench.action.resetLayout" => {
-                self.menu_bar_visible = true;
-                self.primary_sidebar_visible = true;
-                self.primary_sidebar_right = false;
-                self.secondary_sidebar_visible = false;
-                self.bottom_panel_visible = true;
-                self.status_bar_visible = true;
-                self.activity_bar_position = "default".to_string();
-                self.panel_position = "bottom".to_string();
-                self.panel_alignment = "center".to_string();
-                self.tab_bar_mode = "multiple".to_string();
-                self.editor_actions_position = "tabBar".to_string();
-                self.zen_mode = false;
-                self.centered_layout = false;
-                self.sync_active_editor_context();
+                self.reset_layout();
                 return Ok(json!(true));
             }
             "workbench.action.toggleFullScreen" => {
@@ -2364,6 +2736,7 @@ pub fn process_metric(frame: &TelemetryFrame) -> f64 {\n\
                 self.groups.truncate(1);
                 self.split_mode = EditorSplitMode::Single;
                 self.active_group = 0;
+                self.sync_group_ratios();
                 return Ok(json!(true));
             }
             "workbench.action.editorLayoutTwoColumns" => {
@@ -2384,6 +2757,7 @@ pub fn process_metric(frame: &TelemetryFrame) -> f64 {\n\
                         active_tab: 0,
                     });
                 }
+                self.sync_group_ratios();
                 return Ok(json!(true));
             }
             "workbench.action.editorLayoutTwoRows"
@@ -3435,4 +3809,24 @@ impl WorkbenchHandle {
             let _ = wb.execute_command(command_id, args);
         });
     }
+}
+
+fn decode_file_uri_path(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    let bytes = raw.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
+            if let Ok(hex) = std::str::from_utf8(&bytes[i + 1..i + 3]) {
+                if let Ok(b) = u8::from_str_radix(hex, 16) {
+                    out.push(b as char);
+                    i += 3;
+                    continue;
+                }
+            }
+        }
+        out.push(bytes[i] as char);
+        i += 1;
+    }
+    out
 }

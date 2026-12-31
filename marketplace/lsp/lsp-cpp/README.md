@@ -1,4 +1,4 @@
-# C & C++ (clangd) Language Server
+# clangd
 
 C and C++ completions, diagnostics and navigation.
 

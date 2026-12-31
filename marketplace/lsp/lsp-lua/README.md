@@ -1,4 +1,4 @@
-# Lua (lua-language-server) Language Server
+# LuaLS
 
 Lua language server. Requires `lua-language-server` on your PATH.
 

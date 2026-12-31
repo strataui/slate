@@ -1,6 +1,6 @@
 {
   "id": "slate.lsp-java",
-  "name": "Java (jdtls) Language Server",
+  "name": "jdtls",
   "publisher": "slate",
   "version": "1.0.0",
   "description": "Eclipse JDT language server. Requires `jdtls` on your PATH.",

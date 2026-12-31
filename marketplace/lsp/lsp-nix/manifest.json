@@ -1,6 +1,6 @@
 {
   "id": "slate.lsp-nix",
-  "name": "Nix (nil) Language Server",
+  "name": "nil",
   "publisher": "slate",
   "version": "1.0.0",
   "description": "Nix language server. Requires `nil` on your PATH.",

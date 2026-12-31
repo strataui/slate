@@ -1,4 +1,4 @@
-# Rust (rust-analyzer) Language Server
+# rust-analyzer
 
 Full Rust IntelliSense, diagnostics, hover and go-to-definition.
 

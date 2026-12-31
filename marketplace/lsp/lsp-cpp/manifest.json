@@ -1,6 +1,6 @@
 {
   "id": "slate.lsp-cpp",
-  "name": "C & C++ (clangd) Language Server",
+  "name": "clangd",
   "publisher": "slate",
   "version": "1.0.0",
   "description": "C and C++ completions, diagnostics and navigation.",

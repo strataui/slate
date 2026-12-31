@@ -1,10 +1,12 @@
 //! Slate Icon Library: Codicon UI glyphs + Multi-Color File Icon Themes.
 
-pub mod codicons;
-pub mod file_icons;
 pub mod activity_glyphs;
+pub mod codicons;
+pub mod extension_icons;
+pub mod file_icons;
 
 pub use codicons::{render_codicon, Codicon};
+pub use extension_icons::{extension_icon_palette, render_extension_icon, ExtensionIconPalette};
 pub use file_icons::{render_file_icon, FileIconSpec, FileIconTheme};
 
 #[cfg(test)]

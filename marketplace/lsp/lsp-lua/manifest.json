@@ -1,6 +1,6 @@
 {
   "id": "slate.lsp-lua",
-  "name": "Lua (lua-language-server) Language Server",
+  "name": "LuaLS",
   "publisher": "slate",
   "version": "1.0.0",
   "description": "Lua language server. Requires `lua-language-server` on your PATH.",

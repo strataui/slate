@@ -1,6 +1,6 @@
 {
   "id": "slate.lsp-shell",
-  "name": "Shell (bash-language-server) Language Server",
+  "name": "Bash Language",
   "publisher": "slate",
   "version": "1.0.0",
   "description": "Bash and shell script intelligence.",

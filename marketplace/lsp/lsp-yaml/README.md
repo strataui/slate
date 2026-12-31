@@ -1,4 +1,4 @@
-# YAML Language Server
+# YAML Language
 
 YAML schema validation and completions.
 

@@ -1,4 +1,4 @@
-# TypeScript & JavaScript Language Server
+# TypeScript Language
 
 TypeScript and JavaScript language intelligence.
 

@@ -1,4 +1,4 @@
-# Shell (bash-language-server) Language Server
+# Bash Language
 
 Bash and shell script intelligence.
 

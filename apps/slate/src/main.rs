@@ -10,12 +10,12 @@
 //! - `slate_plugin_languages` (Decoupled Language Packs, IntelliSense, Hover, Formatters)
 //! - `slate_plugin_lsp` (JSON-RPC 2.0 Stdio Language Server Protocol Client)
 //! - `slate_plugin_debug` (JSON-RPC 2.0 DAP Client, Breakpoints, Call Stack, Variables, REPL)
-//! - `slate_plugin_marketplace` (Online HTTPS Marketplace + Ed25519 Hot-Install)
+//! - `slate_plugin_marketplace` (Online HTTPS Marketplace)
 
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use slate_plugin_debug::DebugPlugin;
 use slate_plugin_explorer::ExplorerPlugin;
@@ -259,14 +259,16 @@ fn main() -> Result<(), String> {
 
     // Remote Explorer is an installable extension (`slate.remote-explorer`), not a core tab.
 
-    // 9. Register Extensions Marketplace plugin wired to PluginHost (wasmtime + Ed25519 .slx).
+    // 9. Register Extensions Marketplace plugin wired to PluginHost (wasmtime .slx).
     let plugin_host = PluginHost::new(default_extensions_dir());
     {
         let lsp_install = lsp.clone();
+        let langs_for_lsp = state.languages.clone();
         plugin_host.on_lifecycle(Arc::new(move |rec, installed| {
             for spec in &rec.manifest.contributes.lsp {
                 if installed {
                     lsp_install.install_and_enable_extension_lsp(spec);
+                    lsp_install.register_providers_for(&langs_for_lsp, &spec.language);
                 } else {
                     lsp_install.unregister_server_config(&spec.language);
                 }
@@ -274,6 +276,9 @@ fn main() -> Result<(), String> {
         }));
     }
     let restored = plugin_host.load_installed_from_disk(&mut state);
+    for srv in lsp.registered_servers() {
+        lsp.register_providers_for(&state.languages, &srv.language_id);
+    }
     if restored > 0 {
         state.log_output("Plugin Host", &format!("Restored {restored} installed extension(s)"));
     }
@@ -312,6 +317,10 @@ fn main() -> Result<(), String> {
     let wb_render = workbench.clone();
     let wb_events = workbench.clone();
     let wb_frame = workbench.clone();
+    let marketplace_frame = marketplace.clone();
+    let lsp_frame = lsp.clone();
+    let sync_pending: RefCell<Option<Instant>> = RefCell::new(None);
+    let lsp_tick: RefCell<u32> = RefCell::new(0);
 
     // Track last active file, edit revision, and primary cursor so Outline/Git/Debug decorations
     // stay live and caret blink resets immediately to solid ON whenever the user moves or edits!
@@ -407,6 +416,11 @@ fn main() -> Result<(), String> {
                 }
             }
 
+            // 1b. Drain background Marketplace catalog refreshes and async .slx downloads.
+            if wb_frame.with_mut(|st| marketplace_frame.poll_completed_installs(st)) {
+                dirty = true;
+            }
+
             // 2. Sync Outline / Git / Debug decorations when active file or edit revision changes,
             //    and reset cursor blink immediately whenever the editor cursor moves.
             let (cur_sig, cur_cursor_sig) = wb_frame.with(|st| {
@@ -430,6 +444,14 @@ fn main() -> Result<(), String> {
 
             if *last_sync_sig.borrow() != cur_sig {
                 *last_sync_sig.borrow_mut() = cur_sig;
+                // Debounce heavy Git/Outline refresh so typing never spawns work per keystroke.
+                *sync_pending.borrow_mut() = Some(Instant::now());
+            }
+            let sync_due = sync_pending
+                .borrow()
+                .is_some_and(|t| t.elapsed() >= Duration::from_millis(250));
+            if sync_due {
+                *sync_pending.borrow_mut() = None;
                 wb_frame.with_mut(|st| {
                     outline.refresh_from_workbench(st);
                     let badges = git.sync_workbench(st);
@@ -497,6 +519,16 @@ fn main() -> Result<(), String> {
             if (*ticks).is_multiple_of(30) {
                 let saved = wb_frame.with_mut(|st| st.auto_save_dirty_buffers());
                 if saved {
+                    dirty = true;
+                }
+            }
+
+            // 5b. Language server sync: document open/change, diagnostics, status label.
+            //     Runs ~every 200ms; every call is non-blocking (servers start in the background).
+            {
+                let mut t = lsp_tick.borrow_mut();
+                *t = t.wrapping_add(1);
+                if (*t).is_multiple_of(6) && wb_frame.with_mut(|st| lsp_frame.sync_workbench(st)) {
                     dirty = true;
                 }
             }

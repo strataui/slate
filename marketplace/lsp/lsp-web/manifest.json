@@ -1,6 +1,6 @@
 {
   "id": "slate.lsp-web",
-  "name": "JSON & CSS (Biome) Language Server",
+  "name": "Biome",
   "publisher": "slate",
   "version": "1.0.0",
   "description": "JSON and CSS diagnostics and formatting via Biome.",

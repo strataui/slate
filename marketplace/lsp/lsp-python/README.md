@@ -1,4 +1,4 @@
-# Python (Pyright) Language Server
+# Pyright
 
 Python type checking, completions and diagnostics.
 
